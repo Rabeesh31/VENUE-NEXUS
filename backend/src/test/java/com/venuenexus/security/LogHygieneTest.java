@@ -23,7 +23,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.UUID;
@@ -57,7 +57,7 @@ class LogHygieneTest {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    @MockBean
+    @MockitoBean
     private TokenDenylist tokenDenylist;
 
     @Value("${security.jwt.staff-secret}")
@@ -87,20 +87,18 @@ class LogHygieneTest {
 
     @Test
     void testLogHygiene_AcrossAllAuthFlows_ContainsNoSecrets_T72() {
-        UUID userId = UUID.randomUUID();
         String email = "hygiene.staff@venuenexus.com";
         String passwordHash = passwordEncoder.encode(PLAINTEXT_PASSWORD);
 
-        AppUser user = AppUser.builder()
+        AppUser user = appUserRepository.save(AppUser.builder()
                 .email(email)
                 .passwordHash(passwordHash)
                 .role(StaffRole.PLATFORM_ADMIN.name())
                 .displayName("Hygiene Staff")
                 .status(UserStatus.ACTIVE.name())
                 .available(true)
-                .build();
-        user.setId(userId);
-        appUserRepository.save(user);
+                .build());
+        UUID userId = user.getId();
 
         // 1. Successful Login
         LoginRequest loginRequest = new LoginRequest(email, PLAINTEXT_PASSWORD);

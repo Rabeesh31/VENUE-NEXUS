@@ -178,7 +178,6 @@ public class RefreshTokenService {
 
         // Insert new token in same family
         RefreshToken nextToken = RefreshToken.builder()
-                .id(UUID.randomUUID())
                 .tokenHash(newHash)
                 .tokenFamily(token.getTokenFamily())
                 .userId(user.getId())

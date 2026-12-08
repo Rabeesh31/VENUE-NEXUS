@@ -66,7 +66,7 @@ The platform roles defined in the PRD are:
 ### 3.1 Staff Access Token (JWT)
 - **Token Format:** Signed JSON Web Token (`JWS`) using HMAC-SHA256 (`HS256`).
 - **Lifetime:** Strictly 15 minutes (`900 seconds`).
-- **Secret Key:** Injected strictly via `JWT_SECRET` environment variable (minimum 256 bits).
+- **Secret Key:** Injected strictly via `JWT_STAFF_SECRET` environment variable (minimum 256 bits).
 - **Claims Structure [PROPOSED]:**
   - `sub`: User ID (`UUID`)
   - `uid`: User ID (`UUID`)

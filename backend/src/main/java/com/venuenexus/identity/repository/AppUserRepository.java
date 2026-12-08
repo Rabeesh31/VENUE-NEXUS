@@ -27,4 +27,19 @@ public interface AppUserRepository extends JpaRepository<AppUser, UUID> {
     Page<AppUser> findByTenantIdAndRole(UUID tenantId, String role, Pageable pageable);
 
     Page<AppUser> findByTenantIdAndLocationId(UUID tenantId, UUID locationId, Pageable pageable);
+
+    @Query("""
+        SELECT u FROM AppUser u
+        WHERE u.tenantId = :tenantId
+          AND (:organisationId IS NULL OR u.organisationId = :organisationId)
+          AND (:locationId IS NULL OR u.locationId = :locationId)
+          AND (:role IS NULL OR u.role = :role)
+        """)
+    Page<AppUser> searchStaffUsers(
+            @Param("tenantId") UUID tenantId,
+            @Param("organisationId") UUID organisationId,
+            @Param("locationId") UUID locationId,
+            @Param("role") String role,
+            Pageable pageable
+    );
 }

@@ -1,6 +1,7 @@
 package com.venuenexus.audit.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 
@@ -61,10 +62,35 @@ public class AuditDetailsSanitizer {
     public String toJsonString(Map<String, Object> details) {
         Map<String, Object> sanitized = sanitize(details);
         try {
-            return objectMapper.writeValueAsString(sanitized);
+            return objectMapper.writeValueAsString(canonicalize(objectMapper.valueToTree(sanitized)));
         } catch (JsonProcessingException e) {
             return "{}";
         }
+    }
+
+    public String canonicalizeJsonString(String details) {
+        if (details == null || details.isBlank()) {
+            return "{}";
+        }
+        try {
+            return objectMapper.writeValueAsString(canonicalize(objectMapper.readTree(details)));
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("Stored audit details are not valid JSON", e);
+        }
+    }
+
+    private Object canonicalize(JsonNode value) {
+        if (value.isObject()) {
+            Map<String, Object> sorted = new TreeMap<>();
+            value.fields().forEachRemaining(entry -> sorted.put(entry.getKey(), canonicalize(entry.getValue())));
+            return sorted;
+        }
+        if (value.isArray()) {
+            List<Object> values = new ArrayList<>();
+            value.forEach(item -> values.add(canonicalize(item)));
+            return values;
+        }
+        return value;
     }
 
     public static String hashIp(String ip) {

@@ -34,7 +34,7 @@ public class QrService {
 
     public QrService(ResourceQrRepository qrs, ResourceService resourceService, QrTokenService tokens,
                      QrRenderer renderer, CallerContext caller, AuditPort audit,
-                     @Value("${venuenexus.qr.public-base-url:http://localhost:8080}") String publicBaseUrl,
+                     @Value("${venuenexus.qr.public-base-url}") String publicBaseUrl,
                      @Value("${venuenexus.qr.path-prefix:/q/}") String pathPrefix) {
         this.qrs = qrs;
         this.resourceService = resourceService;
@@ -42,7 +42,11 @@ public class QrService {
         this.renderer = renderer;
         this.caller = caller;
         this.audit = audit;
-        this.publicBaseUrl = publicBaseUrl.replaceAll("/+$", "");
+        String normalizedBaseUrl = publicBaseUrl.replaceAll("/+$", "");
+        if (!normalizedBaseUrl.startsWith("https://")) {
+            throw new IllegalStateException("PUBLIC_BASE_URL must use HTTPS");
+        }
+        this.publicBaseUrl = normalizedBaseUrl;
         this.pathPrefix = pathPrefix;
     }
 

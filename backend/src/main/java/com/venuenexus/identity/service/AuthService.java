@@ -6,6 +6,7 @@ import com.venuenexus.audit.service.AuditLogService;
 import com.venuenexus.common.error.ApiException;
 import com.venuenexus.common.error.ErrorCode;
 import com.venuenexus.common.filter.TraceIdFilter;
+import com.venuenexus.common.util.ClientIpResolver;
 import com.venuenexus.identity.api.LoginRequest;
 import com.venuenexus.identity.api.LoginResponse;
 import com.venuenexus.identity.api.UserSummaryDto;
@@ -132,7 +133,7 @@ public class AuthService {
                         user.getId(),
                         AuditEventType.AUTH_LOGIN_FAILED,
                         TraceIdFilter.getCurrentTraceId(),
-                        "127.0.0.1",
+                        ClientIpResolver.resolveCurrentClientIp(),
                         Map.of("reason", "INVALID_CREDENTIALS")
                 ));
             }
@@ -179,7 +180,7 @@ public class AuthService {
                     user.getId(),
                     AuditEventType.AUTH_LOGIN,
                     TraceIdFilter.getCurrentTraceId(),
-                    "127.0.0.1",
+                    ClientIpResolver.resolveCurrentClientIp(),
                     Map.of("action", "LOGIN_SUCCESS")
             ));
         }

@@ -85,32 +85,22 @@ keeps the selected location as UI state instead of inventing those routes.
   `QR_ISSUED` row with the same actor and tenant, sequence `3`, trace
   `audit-qr-issue-20261111`, and exactly one row for that trace. The matching
   `audit_chain` row had `last_sequence=3` and a 64-character `last_hash`.
-- Clean backend Maven suite: **passed** with 202 tests passing and no errors.
+- Full backend Maven suite: **passed** with 212 tests passing and no errors.
   The earlier `AuditStoreBeanTest` report came from stale compiled test
   classes that were not present in the current source tree; a clean rebuild
   removed that false failure.
-- Docker-backed PostgreSQL tests: **blocked/skipped**. Docker Desktop and the
-  Compose PostgreSQL/Redis services are healthy, and a disposable
-  `hello-world` container runs successfully through both Windows Docker
-  named pipes. Testcontainers was upgraded from 1.19.8 to 1.21.3, but its
-  docker-java client still cannot negotiate the Docker Desktop named-pipe API
-  on this host and reports HTTP 400. The tests were run explicitly and were
-  not reported as passed.
+- Docker-backed PostgreSQL tests: **passed**. Docker Desktop is connected
+  through `DOCKER_HOST=npipe:////./pipe/dockerDesktopLinuxEngine`, and
+  Testcontainers 1.21.4 successfully starts PostgreSQL and Ryuk containers.
 - Testcontainers rerun evidence: Docker context `desktop-linux`,
   `DOCKER_HOST=npipe:////./pipe/dockerDesktopLinuxEngine`, Testcontainers
-  1.21.3, and Java 21 were explicitly used. Docker CLI and a disposable
-  `hello-world` container succeeded, while docker-java received HTTP 400 from
-  Docker Desktop's named-pipe API response. All 11 PostgreSQL integration
-  tests therefore remained skipped; no test was disabled or falsely marked
-  passed.
+  1.21.4, and Java 21 were explicitly used. All 11 PostgreSQL integration
+  tests passed with zero skips.
 - Targeted `AuditLogServiceTest`: **passed** after the audit-store
-  configuration change. Live PostgreSQL verification now also passes; the
-  dedicated Testcontainers audit suite remains blocked by Docker Desktop
-  named-pipe negotiation.
+  configuration change. The dedicated Testcontainers audit suite also passes.
 - Final frontend production build: **passed** with `npm run build`.
-- Final backend clean verification: **passed** with `mvnw.cmd clean verify`;
-  202 tests passed, 0 failed, 0 errored, and 11 Docker-dependent tests
-  skipped.
+- Final backend verification: **passed** with `mvnw.cmd test`; 212 tests
+  passed, 0 failed, 0 errored, and 0 skipped.
 - CI workflow: **defined** in `.github/workflows/ci.yml` for Java 21 backend
   verification, frontend npm build, architecture/documentation checks, and
   high-confidence secret scanning. Remote GitHub Actions execution was not

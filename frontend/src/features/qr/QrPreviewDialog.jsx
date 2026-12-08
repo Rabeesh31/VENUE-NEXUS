@@ -53,10 +53,13 @@ export default function QrPreviewDialog({ isOpen, onClose, resource, qrData }) {
 
           <div className="vn-qr-image-wrapper">
             {qrData.svg ? (
-              <div
-                className="vn-qr-svg-holder"
-                dangerouslySetInnerHTML={{ __html: qrData.svg }}
-              />
+              <div className="vn-qr-svg-holder">
+                <img
+                  src={`data:image/svg+xml;utf8,${encodeURIComponent(qrData.svg)}`}
+                  alt={`QR code for ${resource.code}`}
+                  className="vn-qr-img vn-qr-svg-img"
+                />
+              </div>
             ) : qrData.pngBase64 ? (
               <img
                 src={`data:image/png;base64,${qrData.pngBase64}`}

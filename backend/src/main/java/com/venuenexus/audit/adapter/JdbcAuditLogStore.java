@@ -130,6 +130,10 @@ public class JdbcAuditLogStore implements AuditLogStore {
 
     @Override
     public void clear() {
+        String profile = System.getProperty("spring.profiles.active");
+        if ("prod".equalsIgnoreCase(profile) || "production".equalsIgnoreCase(profile)) {
+            throw new UnsupportedOperationException("Purging audit log records is strictly prohibited in production.");
+        }
         jdbcTemplate.update("DELETE FROM audit_log");
         jdbcTemplate.update("DELETE FROM audit_chain");
     }

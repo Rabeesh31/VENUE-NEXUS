@@ -15,7 +15,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Instant;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 /**
@@ -78,6 +80,7 @@ public class AuditLogService {
     private AuditRecord doRecord(AuditEvent event) {
         AuditLogStore.ChainState chainState = auditLogStore.lockChain(event.tenantId());
         try {
+            Instant persistedOccurredAt = event.occurredAt().truncatedTo(ChronoUnit.MICROS);
             long nextSequence = chainState.lastSequence() + 1L;
             String prevHash = (chainState.lastSequence() == 0L)
                     ? GENESIS_PREV_HASH
@@ -95,7 +98,7 @@ public class AuditLogService {
                     event.traceId(),
                     ipHash,
                     sanitizedDetails,
-                    DateTimeFormatter.ISO_INSTANT.format(event.occurredAt()),
+                    DateTimeFormatter.ISO_INSTANT.format(persistedOccurredAt),
                     prevHash
             );
 
@@ -109,7 +112,7 @@ public class AuditLogService {
                     event.traceId(),
                     ipHash,
                     sanitizedDetails,
-                    event.occurredAt(),
+                    persistedOccurredAt,
                     prevHash,
                     hash
             );
@@ -165,7 +168,7 @@ public class AuditLogService {
                     record.userId(),
                     record.traceId(),
                     record.ipHash(),
-                    record.details(),
+                    sanitizer.canonicalizeJsonString(record.details()),
                     DateTimeFormatter.ISO_INSTANT.format(record.occurredAt()),
                     record.prevHash()
             );

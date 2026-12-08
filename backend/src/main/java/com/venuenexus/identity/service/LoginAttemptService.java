@@ -6,6 +6,7 @@ import com.venuenexus.audit.service.AuditLogService;
 import com.venuenexus.common.error.ApiException;
 import com.venuenexus.common.error.ErrorCode;
 import com.venuenexus.common.filter.TraceIdFilter;
+import com.venuenexus.common.util.ClientIpResolver;
 import com.venuenexus.identity.entity.AppUser;
 import com.venuenexus.identity.repository.AppUserRepository;
 import com.venuenexus.security.metrics.AuthMetricsService;
@@ -115,7 +116,7 @@ public class LoginAttemptService {
                         user.getId(),
                         AuditEventType.AUTH_LOGIN_FAILED,
                         TraceIdFilter.getCurrentTraceId(),
-                        "127.0.0.1",
+                        ClientIpResolver.resolveCurrentClientIp(),
                         Map.of(
                                 "action", "ACCOUNT_LOCKED",
                                 "failedAttempts", newAttempts,

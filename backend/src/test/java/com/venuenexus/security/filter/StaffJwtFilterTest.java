@@ -13,6 +13,7 @@ import com.venuenexus.security.denylist.TokenDenylist;
 import com.venuenexus.security.handler.JsonAuthenticationEntryPoint;
 import com.venuenexus.security.jwt.StaffJwtService;
 import com.venuenexus.security.jwt.StaffTokenClaims;
+import com.venuenexus.security.jwt.CurrentStaffTokenValidator;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import org.junit.jupiter.api.AfterEach;
@@ -49,13 +50,21 @@ class StaffJwtFilterTest {
     private JsonAuthenticationEntryPoint authenticationEntryPoint;
     private StaffJwtFilter staffJwtFilter;
     private ObjectMapper objectMapper;
+    @Mock
+    private CurrentStaffTokenValidator currentStaffTokenValidator;
 
     @BeforeEach
     void setUp() {
         objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
         authenticationEntryPoint = new JsonAuthenticationEntryPoint(objectMapper);
-        staffJwtFilter = new StaffJwtFilter(staffJwtService, tokenDenylist, authenticationEntryPoint);
+        staffJwtFilter = new StaffJwtFilter(
+                staffJwtService,
+                tokenDenylist,
+                authenticationEntryPoint,
+                null,
+                null,
+                currentStaffTokenValidator);
     }
 
     @AfterEach
@@ -80,6 +89,7 @@ class StaffJwtFilterTest {
 
         when(staffJwtService.parseAndValidate("valid.jwt")).thenReturn(claims);
         when(tokenDenylist.isDenylisted(jti)).thenReturn(false);
+        doNothing().when(currentStaffTokenValidator).validate(claims);
 
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("Authorization", "Bearer valid.jwt");
@@ -141,6 +151,7 @@ class StaffJwtFilterTest {
 
         when(staffJwtService.parseAndValidate("user1.jwt")).thenReturn(claims1);
         when(tokenDenylist.isDenylisted("jti-1")).thenReturn(false);
+        doNothing().when(currentStaffTokenValidator).validate(claims1);
 
         MockHttpServletRequest req1 = new MockHttpServletRequest();
         req1.addHeader("Authorization", "Bearer user1.jwt");
@@ -191,5 +202,52 @@ class StaffJwtFilterTest {
         assertThat(json).contains("\"message\":\"Authentication token has expired.\"");
         assertThat(json).contains("\"path\":\"/api/v1/auth/protected\"");
         assertThat(json).contains("\"traceId\":\"trace_error_shape_test\"");
+    }
+
+    @Test
+    void testFilter_DeactivatedUserToken_Returns401AndDoesNotReachController() throws ServletException, IOException {
+        StaffTokenClaims claims = new StaffTokenClaims(
+                UUID.randomUUID(), "STAFF", StaffRole.STAFF, UUID.randomUUID(), null, null, null,
+                "deactivated-jti", "venue-nexus-staff", "venue-nexus", Instant.now(), Instant.now().plusSeconds(900)
+        );
+        when(staffJwtService.parseAndValidate("deactivated.jwt")).thenReturn(claims);
+        when(tokenDenylist.isDenylisted(claims.jti())).thenReturn(false);
+        doThrow(new ApiException(ErrorCode.AUTH_INVALID_CREDENTIALS))
+                .when(currentStaffTokenValidator).validate(claims);
+
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRequestURI("/api/v1/protected/resource");
+        request.addHeader("Authorization", "Bearer deactivated.jwt");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        staffJwtFilter.doFilter(request, response, filterChain);
+
+        assertThat(response.getStatus()).isEqualTo(401);
+        assertThat(response.getContentAsString()).contains("\"code\":\"AUTH_INVALID_CREDENTIALS\"");
+        verify(filterChain, never()).doFilter(any(), any());
+    }
+
+    @Test
+    void testFilter_ValidatorFailure_ClearsSecurityContexts() throws ServletException, IOException {
+        StaffTokenClaims claims = new StaffTokenClaims(
+                UUID.randomUUID(), "STAFF", StaffRole.TENANT_ADMIN, UUID.randomUUID(), null, null, null,
+                "drift-jti", "venue-nexus-staff", "venue-nexus", Instant.now(), Instant.now().plusSeconds(900)
+        );
+        when(staffJwtService.parseAndValidate("drift.jwt")).thenReturn(claims);
+        when(tokenDenylist.isDenylisted(claims.jti())).thenReturn(false);
+        doThrow(new ApiException(ErrorCode.AUTH_INVALID_CREDENTIALS))
+                .when(currentStaffTokenValidator).validate(claims);
+
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRequestURI("/api/v1/protected/resource");
+        request.addHeader("Authorization", "Bearer drift.jwt");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        staffJwtFilter.doFilter(request, response, filterChain);
+
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+        assertThat(TenantContext.currentTenantId()).isEmpty();
+        assertThat(ScopeContext.current()).isEmpty();
+        assertThat(CurrentStaff.current()).isEmpty();
     }
 }

@@ -6,6 +6,7 @@ import com.venuenexus.audit.service.AuditLogService;
 import com.venuenexus.common.error.ApiException;
 import com.venuenexus.common.error.ErrorCode;
 import com.venuenexus.common.filter.TraceIdFilter;
+import com.venuenexus.common.util.ClientIpResolver;
 import com.venuenexus.security.context.CurrentStaff;
 import com.venuenexus.security.context.ScopeContext;
 import org.slf4j.Logger;
@@ -58,7 +59,7 @@ public class ScopeEnforcerImpl implements ScopeEnforcer {
                         userId,
                         AuditEventType.AUTH_LOGIN_FAILED,
                         TraceIdFilter.getCurrentTraceId(),
-                        "127.0.0.1",
+                        ClientIpResolver.resolveCurrentClientIp(),
                         Map.of(
                                 "action", "ACCESS_DENIED_SCOPE",
                                 "recordOrgId", String.valueOf(recordOrganisationId),

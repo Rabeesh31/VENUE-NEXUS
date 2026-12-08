@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -91,6 +92,7 @@ class ResourcePostgresIntegrationTest {
     @TestConfiguration
     static class TestPortsConfig {
         @Bean
+        @Primary
         public CallerContext callerContext() {
             return new CallerContext() {
                 @Override public UUID tenantId() { return TENANT_ID; }
@@ -100,6 +102,7 @@ class ResourcePostgresIntegrationTest {
         }
 
         @Bean
+        @Primary
         public VenueLookup venueLookup() {
             return new VenueLookup() {
                 @Override public boolean locationExists(UUID tenantId, UUID locationId) { return true; }
@@ -109,6 +112,7 @@ class ResourcePostgresIntegrationTest {
         }
 
         @Bean
+        @Primary
         public AuditPort auditPort() {
             return (eventType, tenantId, actorUserId, detail) -> {};
         }
@@ -261,7 +265,7 @@ class ResourcePostgresIntegrationTest {
         UUID qr1Id = UUID.randomUUID();
         jdbcTemplate.update("""
             INSERT INTO resource_qr(id, resource_id, token_hash, version, status, issued_by_user_id, created_at)
-            VALUES (?, ?, 'hash1111111111111111111111111111111111111111111111111111111111111111', 1, 'ACTIVE', ?, NOW())
+            VALUES (?, ?, repeat('1', 64), 1, 'ACTIVE', ?, NOW())
             """, qr1Id, res.id(), USER_ID);
 
         // Attempting to insert a second ACTIVE row for the same resource must trigger uq_resource_single_active_qr violation
@@ -269,7 +273,7 @@ class ResourcePostgresIntegrationTest {
         assertThrows(DataIntegrityViolationException.class, () -> {
             jdbcTemplate.update("""
                 INSERT INTO resource_qr(id, resource_id, token_hash, version, status, issued_by_user_id, created_at)
-                VALUES (?, ?, 'hash2222222222222222222222222222222222222222222222222222222222222222', 2, 'ACTIVE', ?, NOW())
+                VALUES (?, ?, repeat('2', 64), 2, 'ACTIVE', ?, NOW())
                 """, qr2Id, res.id(), USER_ID);
         });
 
@@ -278,7 +282,7 @@ class ResourcePostgresIntegrationTest {
         assertDoesNotThrow(() -> {
             jdbcTemplate.update("""
                 INSERT INTO resource_qr(id, resource_id, token_hash, version, status, issued_by_user_id, created_at, revoked_at)
-                VALUES (?, ?, 'hash3333333333333333333333333333333333333333333333333333333333333333', 1, 'REVOKED', ?, NOW(), NOW())
+                VALUES (?, ?, repeat('3', 64), 1, 'REVOKED', ?, NOW(), NOW())
                 """, qr3Id, res.id(), USER_ID);
         });
     }

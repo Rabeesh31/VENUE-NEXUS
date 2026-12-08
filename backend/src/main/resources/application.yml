@@ -1,8 +1,6 @@
 spring:
   application:
     name: venue-nexus-backend
-  profiles:
-    active: ${SPRING_PROFILES_ACTIVE:local}
   jpa:
     open-in-view: false
     hibernate:
@@ -13,10 +11,14 @@ spring:
         format_sql: false
         jdbc:
           time_zone: UTC
+      jakarta:
+        persistence:
+          query:
+            timeout: 5000
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${POSTGRES_HOST:127.0.0.1}:${POSTGRES_PORT:5432}/${POSTGRES_DB:venuenexus_dev}}
     username: ${SPRING_DATASOURCE_USERNAME:${POSTGRES_USER:venuenexus_user}}
-    password: ${SPRING_DATASOURCE_PASSWORD:${POSTGRES_PASSWORD:replace_with_strong_db_password_in_env}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${POSTGRES_PASSWORD}}
     driver-class-name: org.postgresql.Driver
     hikari:
       pool-name: VenueNexusHikariPool
@@ -25,6 +27,7 @@ spring:
       idle-timeout: 30000
       connection-timeout: 20000
       max-lifetime: 1800000
+      leak-detection-threshold: 2000
   data:
     redis:
       host: ${REDIS_HOST:127.0.0.1}
@@ -41,6 +44,11 @@ spring:
 
 server:
   port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  tomcat:
+    max-swallow-size: 2MB
+    threads:
+      max: 200
   servlet:
     context-path: /
 
@@ -63,20 +71,20 @@ management:
 springdoc:
   api-docs:
     path: /v3/api-docs
-    enabled: true
+    enabled: ${SPRINGDOC_ENABLED:false}
   swagger-ui:
     path: /swagger-ui.html
-    enabled: true
+    enabled: ${SPRINGDOC_ENABLED:false}
 
 # Security & Staff Identity
 security:
   jwt:
-    staff-secret: ${JWT_STAFF_SECRET:default-testing-secret-must-be-at-least-32-bytes-long!}
+    validate-current-user: ${JWT_VALIDATE_CURRENT_USER:true}
+    staff-secret: ${JWT_STAFF_SECRET}
     issuer: venue-nexus
     audience: venue-nexus-staff
     access-ttl: PT15M
     leeway: PT0S
-    secret: ${JWT_SECRET:dGhpcy1pcy1hLXRlbXBvcmFyeS1kZXYtc2VjcmV0LWtleS1mb3ItdmVudWUtbmV4dXMtcGxhdGZvcm0=}
     access-token-expiration-seconds: ${JWT_ACCESS_TOKEN_EXPIRATION_SECONDS:900}
     refresh-token-expiration-seconds: ${JWT_REFRESH_TOKEN_EXPIRATION_SECONDS:604800}
 
@@ -101,5 +109,5 @@ venuenexus:
     admin-email: ${DEV_ADMIN_EMAIL:admin@localhost}
     admin-password: ${DEV_ADMIN_PASSWORD:}
   qr:
-    public-base-url: ${PUBLIC_BASE_URL:http://localhost:8080}
+    public-base-url: ${PUBLIC_BASE_URL}
     path-prefix: ${QR_PATH_PREFIX:/q/}

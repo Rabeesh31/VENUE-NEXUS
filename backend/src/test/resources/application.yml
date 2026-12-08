@@ -24,6 +24,7 @@ spring:
 
 security:
   jwt:
+    validate-current-user: false
     staff-secret: test-secret-key-that-is-at-least-32-bytes-long-for-hmac-sha256!
     issuer: venue-nexus
     audience: venue-nexus-staff
@@ -42,9 +43,9 @@ security:
   cors:
     allowed-origins: http://localhost:3000
 
-PUBLIC_BASE_URL: http://localhost:8080
 venuenexus:
   qr:
+    public-base-url: https://venue-nexus.test
     path-prefix: /q/
 
 management:

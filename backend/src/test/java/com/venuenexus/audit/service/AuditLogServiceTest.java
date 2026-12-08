@@ -71,6 +71,38 @@ class AuditLogServiceTest {
     }
 
     @Test
+    @DisplayName("Verifies JSONB details when PostgreSQL changes object key order")
+    void verifiesJsonDetailsAfterKeyReordering() {
+        UUID tenantId = UUID.randomUUID();
+        AuditRecord original = auditLogService.record(AuditEvent.success(
+                tenantId,
+                UUID.randomUUID(),
+                AuditEventType.AUTH_LOGIN,
+                "trace-json-order",
+                "192.168.1.50",
+                Map.of("failedAttempts", 3, "lockedUntil", "2026-12-08T10:00:00Z")
+        ));
+
+        store.clear();
+        store.save(new AuditRecord(
+                original.id(),
+                original.tenantId(),
+                original.userId(),
+                original.sequence(),
+                original.eventType(),
+                original.outcome(),
+                original.traceId(),
+                original.ipHash(),
+                "{\"lockedUntil\":\"2026-12-08T10:00:00Z\",\"failedAttempts\":3}",
+                original.occurredAt(),
+                original.prevHash(),
+                original.hash()
+        ));
+
+        assertThat(auditLogService.verifyChain(tenantId)).isEmpty();
+    }
+
+    @Test
     @DisplayName("Tampering with a record's details fails verification at the exact sequence")
     void tamperingRecordFailsAtExactSequence() {
         UUID tenantId = UUID.randomUUID();

@@ -4,16 +4,16 @@
 
 | Category | Result |
 |---|---:|
-| Backend tests executed | 202 |
+| Backend tests executed | 212 |
 | Backend failures | 0 |
 | Backend errors | 0 |
-| Backend skipped | 11 |
+| Backend skipped | 0 |
 | Frontend production build | PASS |
-| Backend clean verify | PASS — 202 passed, 0 failed, 0 errors, 11 skipped |
+| Backend Maven test suite | PASS — 212 passed, 0 failed, 0 errors, 0 skipped |
 | Docker CLI disposable-container test | PASS |
 | PostgreSQL Compose service | PASS |
 | Redis Compose service | PASS |
-| Testcontainers PostgreSQL/audit tests | BLOCKED and skipped |
+| Testcontainers PostgreSQL/audit tests | PASS — 11 passed, 0 skipped |
 | MinIO pull and health | BLOCKED |
 | Running-application PostgreSQL audit persistence | PASS |
 | Postman authentication handoff checks | PASS — 3 live scenarios |
@@ -22,11 +22,12 @@
 
 ### Passed
 
-- `backend/mvnw.cmd clean test`: 202 tests, 0 failures, 0 errors.
+- `backend/mvnw.cmd -f backend/pom.xml test` with Docker Desktop:
+  212 tests, 0 failures, 0 errors, 0 skipped.
 - `frontend/npm run build`: Vite build completed successfully.
 - PostgreSQL 16.3 and Redis 7.2.5 Compose containers reported healthy.
 - Docker `hello-world` ran successfully through the Docker Desktop daemon.
-- Flyway migrations V1–V4 completed against the local PostgreSQL database.
+- Flyway migrations V1–V5 completed in the PostgreSQL integration test environment.
 - `/actuator/health` and `/v3/api-docs` returned HTTP 200.
 - CORS preflight for the Vite origin succeeded.
 - Real login issued JWT and refresh tokens.
@@ -51,22 +52,17 @@
   validator is explicitly reserved for Sprint 2, so public invalid-token
   rejection was not testable through HTTP.
 
-### Blocked or skipped
+### Outstanding (not test failures)
 
-- `PostgresAuditLogStoreTest`: 7 tests skipped because Testcontainers cannot
-  negotiate the Docker Desktop named-pipe endpoint and receives HTTP 400.
-- `ResourcePostgresIntegrationTest`: 4 tests skipped for the same reason.
-- The attempted Testcontainers rerun used Docker context `desktop-linux`,
-  `DOCKER_HOST=npipe:////./pipe/dockerDesktopLinuxEngine`, Testcontainers
-  1.21.3, and Java 21. Docker CLI and `hello-world` succeeded, but docker-java
-  received HTTP 400 from Docker Desktop's named-pipe API response, so all 11
-  tests remained skipped. The tests were not disabled.
+- Docker Desktop must be running for the PostgreSQL Testcontainers tests.
+  Verified with Docker Desktop 29.8.0, Testcontainers 1.21.4, Java 21, and
+  `DOCKER_HOST=npipe:////./pipe/dockerDesktopLinuxEngine`.
+- `PostgresAuditLogStoreTest`: all 7 PostgreSQL tests passed.
+- `ResourcePostgresIntegrationTest`: all 4 PostgreSQL tests passed.
 - MinIO cannot be pulled from the configured `minio/minio` tag, and the
   corresponding public Quay source requires authentication.
 - No object-storage client or CRUD operation is implemented in the current
   backend, so object-storage behavior is not testable.
-- The dedicated Testcontainers audit persistence suite remains blocked, but
-  the running application's PostgreSQL audit persistence is verified directly.
 - `.github/workflows/ci.yml` is present and now defines Java 21 backend
   verification, frontend npm build, architecture/documentation checks, and a
   high-confidence secret scan. Remote GitHub Actions execution was not
@@ -74,14 +70,10 @@
 
 ## Required follow-up
 
-1. Run the two Testcontainers suites on a Docker/Testcontainers-compatible
-   host or update the Docker Desktop/Java client combination with a validated
-   configuration.
-2. Run the Testcontainers suites on a Docker/Testcontainers-compatible host.
-   Keep public invalid-token resolution marked deferred until the Sprint 2
+1. Keep public invalid-token resolution marked deferred until the Sprint 2
    endpoint is approved and implemented.
-3. Decide whether MinIO is mandatory for Sprint 1 infrastructure. If it is,
+2. Decide whether MinIO is mandatory for Sprint 1 infrastructure. If it is,
    provide an approved authenticated/private registry source or a verified
    compatible image.
-4. Add or restore the approved GitHub Actions workflows if CI is a mandatory
+3. Add or restore the approved GitHub Actions workflows if CI is a mandatory
    release gate.

@@ -120,32 +120,22 @@ public class StaffUserManagementService {
             scopeEnforcer.assertCanAccess(loc.getOrganisationId(), loc.getId());
         }
 
-        Page<AppUser> page;
-        if (locationId != null) {
-            page = appUserRepository.findByTenantIdAndLocationId(tenantId, locationId, pageable);
-        } else if (role != null && !role.isBlank()) {
-            page = appUserRepository.findByTenantIdAndRole(tenantId, role.toUpperCase(), pageable);
-        } else {
-            page = appUserRepository.findAllByTenantId(tenantId, pageable);
-        }
-
         var restrictedLoc = scopeEnforcer.restrictedLocationId();
         var restrictedOrg = scopeEnforcer.restrictedOrganisationId();
 
-        var filtered = page.getContent().stream()
-                .filter(u -> {
-                    if (restrictedOrg.isPresent() && u.getOrganisationId() != null && !u.getOrganisationId().equals(restrictedOrg.get())) {
-                        return false;
-                    }
-                    if (restrictedLoc.isPresent() && u.getLocationId() != null && !u.getLocationId().equals(restrictedLoc.get())) {
-                        return false;
-                    }
-                    return true;
-                })
-                .map(this::mapToResponse)
-                .toList();
+        UUID effectiveLocationId = restrictedLoc.orElse(locationId);
+        UUID effectiveOrganisationId = restrictedOrg.orElse(null);
+        String upperRole = (role != null && !role.isBlank()) ? role.toUpperCase() : null;
 
-        return PageResponse.of(filtered, page.getNumber(), page.getSize(), filtered.size());
+        Page<AppUser> page = appUserRepository.searchStaffUsers(
+                tenantId,
+                effectiveOrganisationId,
+                effectiveLocationId,
+                upperRole,
+                pageable
+        );
+
+        return PageResponse.from(page.map(this::mapToResponse));
     }
 
     @Transactional
@@ -158,6 +148,16 @@ public class StaffUserManagementService {
 
         scopeEnforcer.assertCanAccess(user.getOrganisationId(), user.getLocationId());
 
+        UUID targetOrganisationId = request.organisationId() != null
+                ? request.organisationId()
+                : user.getOrganisationId();
+        UUID targetLocationId = request.locationId() != null
+                ? request.locationId()
+                : user.getLocationId();
+        UUID targetDepartmentId = request.departmentId() != null
+                ? request.departmentId()
+                : user.getDepartmentId();
+
         if (request.role() != null) {
             StaffRole newRole = StaffRole.valueOf(request.role());
             validateRoleCreationPermission(caller.role(), newRole);
@@ -167,21 +167,30 @@ public class StaffUserManagementService {
         if (request.displayName() != null && !request.displayName().isBlank()) {
             user.setDisplayName(request.displayName());
         }
-        if (request.organisationId() != null) {
-            organisationRepository.findByTenantIdAndId(tenantId, request.organisationId())
+        if (targetOrganisationId != null) {
+            organisationRepository.findByTenantIdAndId(tenantId, targetOrganisationId)
                     .orElseThrow(() -> new ApiException(ErrorCode.INVALID_PARENT_CHILD, "Organisation not found in this tenant"));
-            user.setOrganisationId(request.organisationId());
         }
-        if (request.locationId() != null) {
-            var location = locationRepository.findByTenantIdAndId(tenantId, request.locationId())
+        if (targetLocationId != null) {
+            var location = locationRepository.findByTenantIdAndId(tenantId, targetLocationId)
                     .orElseThrow(() -> new ApiException(ErrorCode.INVALID_PARENT_CHILD, "Location not found in this tenant"));
-            user.setLocationId(request.locationId());
+            if (targetOrganisationId == null || !location.getOrganisationId().equals(targetOrganisationId)) {
+                throw new ApiException(ErrorCode.INVALID_PARENT_CHILD, "Location does not belong to specified organisation");
+            }
         }
-        if (request.departmentId() != null) {
-            departmentRepository.findByTenantIdAndId(tenantId, request.departmentId())
+        if (targetDepartmentId != null) {
+            var department = departmentRepository.findByTenantIdAndId(tenantId, targetDepartmentId)
                     .orElseThrow(() -> new ApiException(ErrorCode.INVALID_PARENT_CHILD, "Department not found in this tenant"));
-            user.setDepartmentId(request.departmentId());
+            if (targetLocationId == null || !department.getLocationId().equals(targetLocationId)) {
+                throw new ApiException(ErrorCode.INVALID_PARENT_CHILD, "Department does not belong to specified location");
+            }
         }
+
+        scopeEnforcer.assertCanAccess(targetOrganisationId, targetLocationId);
+        user.setOrganisationId(targetOrganisationId);
+        user.setLocationId(targetLocationId);
+        user.setDepartmentId(targetDepartmentId);
+
         if (request.isAvailable() != null) {
             user.setAvailable(request.isAvailable());
         }

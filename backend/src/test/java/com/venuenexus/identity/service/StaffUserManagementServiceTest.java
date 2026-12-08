@@ -4,12 +4,15 @@ import com.venuenexus.common.error.ApiException;
 import com.venuenexus.common.error.ErrorCode;
 import com.venuenexus.identity.dto.CreateStaffUserRequest;
 import com.venuenexus.identity.dto.StaffUserResponse;
+import com.venuenexus.identity.dto.UpdateStaffUserRequest;
 import com.venuenexus.identity.entity.AppUser;
 import com.venuenexus.identity.repository.AppUserRepository;
 import com.venuenexus.security.StaffRole;
 import com.venuenexus.security.authz.ScopeEnforcer;
 import com.venuenexus.security.context.CurrentStaff;
 import com.venuenexus.security.context.TenantContext;
+import com.venuenexus.venue.entity.Location;
+import com.venuenexus.venue.entity.Organisation;
 import com.venuenexus.venue.repository.DepartmentRepository;
 import com.venuenexus.venue.repository.LocationRepository;
 import com.venuenexus.venue.repository.OrganisationRepository;
@@ -29,6 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -158,6 +162,83 @@ class StaffUserManagementServiceTest {
         assertThatThrownBy(() -> service.createStaffUser(request))
                 .isInstanceOf(ApiException.class)
                 .hasFieldOrPropertyWithValue("errorCode", ErrorCode.CONFLICT_DUPLICATE);
+    }
+
+    @Test
+    @DisplayName("Updating staff scope rejects a location outside the proposed organisation")
+    void testUpdateStaffUser_RejectsLocationOutsideOrganisation() {
+        UUID currentOrganisationId = UUID.randomUUID();
+        UUID targetOrganisationId = UUID.randomUUID();
+        UUID targetLocationId = UUID.randomUUID();
+        AppUser user = AppUser.builder()
+                .tenantId(tenantId)
+                .organisationId(currentOrganisationId)
+                .email("staff@restaurant.com")
+                .displayName("Staff")
+                .role("STAFF")
+                .status("ACTIVE")
+                .available(true)
+                .build();
+        user.setId(UUID.randomUUID());
+
+        when(appUserRepository.findByTenantIdAndId(tenantId, user.getId())).thenReturn(Optional.of(user));
+        when(organisationRepository.findByTenantIdAndId(tenantId, targetOrganisationId))
+                .thenReturn(Optional.of(new Organisation()));
+        Location location = new Location();
+        location.setOrganisationId(currentOrganisationId);
+        when(locationRepository.findByTenantIdAndId(tenantId, targetLocationId)).thenReturn(Optional.of(location));
+
+        UpdateStaffUserRequest request = new UpdateStaffUserRequest(
+                "Staff",
+                null,
+                targetOrganisationId,
+                targetLocationId,
+                null,
+                null
+        );
+
+        assertThatThrownBy(() -> service.updateStaffUser(user.getId(), request))
+                .isInstanceOf(ApiException.class)
+                .hasFieldOrPropertyWithValue("errorCode", ErrorCode.INVALID_PARENT_CHILD);
+    }
+
+    @Test
+    @DisplayName("Updating staff scope checks caller access against the final assignment")
+    void testUpdateStaffUser_EnforcesFinalScope() {
+        UUID organisationId = UUID.randomUUID();
+        UUID locationId = UUID.randomUUID();
+        AppUser user = AppUser.builder()
+                .tenantId(tenantId)
+                .organisationId(organisationId)
+                .locationId(locationId)
+                .email("staff@restaurant.com")
+                .displayName("Staff")
+                .role("STAFF")
+                .status("ACTIVE")
+                .available(true)
+                .build();
+        user.setId(UUID.randomUUID());
+
+        when(appUserRepository.findByTenantIdAndId(tenantId, user.getId())).thenReturn(Optional.of(user));
+        when(organisationRepository.findByTenantIdAndId(tenantId, organisationId))
+                .thenReturn(Optional.of(new Organisation()));
+        Location location = new Location();
+        location.setOrganisationId(organisationId);
+        when(locationRepository.findByTenantIdAndId(tenantId, locationId)).thenReturn(Optional.of(location));
+
+        UpdateStaffUserRequest request = new UpdateStaffUserRequest(
+                "Updated staff",
+                null,
+                organisationId,
+                locationId,
+                null,
+                null
+        );
+
+        when(appUserRepository.save(user)).thenReturn(user);
+        service.updateStaffUser(user.getId(), request);
+
+        verify(scopeEnforcer, times(2)).assertCanAccess(organisationId, locationId);
     }
 }
 

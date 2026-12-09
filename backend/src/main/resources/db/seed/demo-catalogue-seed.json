@@ -1,0 +1,92 @@
+{
+  "tenants": [
+    {
+      "tenantId": "11111111-1111-4111-8111-111111111101",
+      "tenantName": "Café Aroma Hospitality",
+      "organisationName": "Café Aroma Group",
+      "venueName": "Café Aroma — Indiranagar",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "departments": [
+        { "name": "KITCHEN", "departmentType": "KITCHEN" },
+        { "name": "BAR", "departmentType": "BEVERAGE_BAR" },
+        { "name": "BAKERY", "departmentType": "BAKERY" },
+        { "name": "DESSERTS", "departmentType": "PASTRY" }
+      ],
+      "items": [
+        { "name": "Truffle Mushroom Bruschetta", "description": "Toasted sourdough topped with roasted wild mushrooms, garlic confit, and truffle oil.", "category": "Starters", "department": "KITCHEN", "pricePaise": 28000, "dietaryTags": ["VEG"], "available": true, "sortOrder": 1 },
+        { "name": "Crispy Peri-Peri Calamari", "description": "Lightly dusted squid rings tossed in smoky peri-peri spice with lemon aioli.", "category": "Starters", "department": "KITCHEN", "pricePaise": 36000, "dietaryTags": ["NON_VEG"], "available": true, "sortOrder": 2 },
+        { "name": "Herb-Crusted Paneer Skewers", "description": "Char-grilled cottage cheese cubes marinated with oregano, chilli flakes, and olive oil.", "category": "Starters", "department": "KITCHEN", "pricePaise": 26000, "dietaryTags": ["VEG", "GLUTEN_FREE"], "available": true, "sortOrder": 3 },
+        { "name": "Smoked Paprika Hummus & Pita", "description": "Whipped chickpea hummus drizzled with cold-pressed olive oil and warm pita wedges.", "category": "Starters", "department": "KITCHEN", "pricePaise": 24000, "dietaryTags": ["VEG", "VEGAN"], "available": true, "sortOrder": 4 },
+        { "name": "Spicy Chicken Bao Buns", "description": "Two steamed fluffy baos stuffed with crispy glazed chicken, pickled cucumber, and sesame.", "category": "Starters", "department": "KITCHEN", "pricePaise": 32000, "dietaryTags": ["NON_VEG"], "available": true, "sortOrder": 5 },
+
+        { "name": "Pesto Grilled Chicken Panini", "description": "Artisanal ciabatta pressed with basil pesto, grilled chicken breast, and mozzarella.", "category": "Main Course", "department": "KITCHEN", "pricePaise": 38000, "dietaryTags": ["NON_VEG"], "available": true, "sortOrder": 10 },
+        { "name": "Creamy Arrabbiata Penne", "description": "Al dente penne pasta in slow-simmered spicy tomato basil sauce with parmesan.", "category": "Main Course", "department": "KITCHEN", "pricePaise": 35000, "dietaryTags": ["VEG"], "available": true, "sortOrder": 11 },
+        { "name": "Roasted Quinoa & Avocado Bowl", "description": "Tri-colour quinoa, charred sweet potato, avocado, chickpeas, and tahini citrus dressing.", "category": "Main Course", "department": "KITCHEN", "pricePaise": 37000, "dietaryTags": ["VEG", "VEGAN", "GLUTEN_FREE"], "available": true, "sortOrder": 12 },
+        { "name": "Herb-Roasted Salmon Fillet", "description": "Pan-seared Norwegian salmon over garlic mash with sautéed greens and caper butter.", "category": "Main Course", "department": "KITCHEN", "pricePaise": 64000, "dietaryTags": ["NON_VEG", "GLUTEN_FREE"], "available": true, "sortOrder": 13 },
+        { "name": "Classic Margherita Wood-Fired Pizza", "description": "San Marzano tomato base, fresh buffalo mozzarella, and sweet basil leaves.", "category": "Main Course", "department": "KITCHEN", "pricePaise": 42000, "dietaryTags": ["VEG"], "available": true, "sortOrder": 14 },
+
+        { "name": "Parmesan Truffle Fries", "description": "Hand-cut skin-on fries tossed in truffle oil, parsley, and aged parmesan.", "category": "Snacks", "department": "KITCHEN", "pricePaise": 22000, "dietaryTags": ["VEG", "GLUTEN_FREE"], "available": true, "sortOrder": 20 },
+        { "name": "Avocado Sourdough Toast", "description": "Smashed Hass avocado, cherry tomatoes, toasted seeds, and microgreens on sourdough.", "category": "Snacks", "department": "BAKERY", "pricePaise": 29000, "dietaryTags": ["VEG", "VEGAN"], "available": true, "sortOrder": 21 },
+        { "name": "Butter Croissant Sandwich", "description": "Flaky French butter croissant filled with cheddar, tomato, and pesto mayo.", "category": "Snacks", "department": "BAKERY", "pricePaise": 25000, "dietaryTags": ["VEG"], "available": true, "sortOrder": 22 },
+        { "name": "Peri-Peri Chicken Tenders", "description": "Crispy panko-breaded chicken tenders served with honey mustard dip.", "category": "Snacks", "department": "KITCHEN", "pricePaise": 29000, "dietaryTags": ["NON_VEG"], "available": false, "sortOrder": 23 },
+
+        { "name": "Single-Origin Pour Over", "description": "Chikmagalur estate medium-roast filter coffee brewed to order.", "category": "Beverages", "department": "BAR", "pricePaise": 18000, "dietaryTags": ["VEG", "VEGAN", "GLUTEN_FREE"], "available": true, "sortOrder": 30 },
+        { "name": "Iced Caramel Oat Latte", "description": "Double espresso poured over chilled oat milk and house-salted caramel.", "category": "Beverages", "department": "BAR", "pricePaise": 22000, "dietaryTags": ["VEG", "VEGAN", "GLUTEN_FREE"], "available": true, "sortOrder": 31 },
+        { "name": "Cappuccino Classico", "description": "Rich double ristretto balanced with velvety steamed microfoam.", "category": "Beverages", "department": "BAR", "pricePaise": 17000, "dietaryTags": ["VEG", "GLUTEN_FREE"], "available": true, "sortOrder": 32 },
+        { "name": "Matcha Yuzu Cooler", "description": "Ceremonial-grade matcha whisked with sparkling water and tangy yuzu citrus.", "category": "Beverages", "department": "BAR", "pricePaise": 24000, "dietaryTags": ["VEG", "VEGAN", "GLUTEN_FREE"], "available": true, "sortOrder": 33 },
+        { "name": "Freshly Pressed Valencia Orange Juice", "description": "Cold-pressed 100% pure orange juice with zero added sugar.", "category": "Beverages", "department": "BAR", "pricePaise": 19000, "dietaryTags": ["VEG", "VEGAN", "GLUTEN_FREE"], "available": true, "sortOrder": 34 },
+
+        { "name": "Classic Espresso Tiramisu", "description": "Mascarpone cream layered over espresso-soaked savoiardi dusted with dark cocoa.", "category": "Desserts", "department": "DESSERTS", "pricePaise": 29000, "dietaryTags": ["VEG"], "available": true, "sortOrder": 40 },
+        { "name": "Dark Chocolate Hazelnut Tart", "description": "70% Belgian dark chocolate ganache in a crisp cocoa crust with roasted hazelnuts.", "category": "Desserts", "department": "DESSERTS", "pricePaise": 27000, "dietaryTags": ["VEG"], "available": true, "sortOrder": 41 },
+        { "name": "Basque Burnt Cheesecake", "description": "Caramelised crust with a creamy vanilla-bean custard centre.", "category": "Desserts", "department": "DESSERTS", "pricePaise": 31000, "dietaryTags": ["VEG", "GLUTEN_FREE"], "available": true, "sortOrder": 42 },
+        { "name": "Vegan Berry Chia Parfait", "description": "Coconut-milk chia pudding layered with mixed berry compote and toasted almonds.", "category": "Desserts", "department": "DESSERTS", "pricePaise": 23000, "dietaryTags": ["VEG", "VEGAN", "GLUTEN_FREE"], "available": true, "sortOrder": 43 },
+        { "name": "Warm Cinnamon Apple Crumble", "description": "Spiced baked apples under an oat-almond streusel with vanilla gelato.", "category": "Desserts", "department": "BAKERY", "pricePaise": 26000, "dietaryTags": ["VEG"], "available": false, "sortOrder": 44 }
+      ]
+    },
+    {
+      "tenantId": "22222222-2222-4222-8222-222222222202",
+      "tenantName": "Spice Courtyard Kitchens",
+      "organisationName": "Spice Courtyard Group",
+      "venueName": "Spice Courtyard — Jubilee Hills",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "departments": [
+        { "name": "KITCHEN", "departmentType": "KITCHEN" },
+        { "name": "BAR", "departmentType": "BEVERAGE_BAR" },
+        { "name": "GRILL", "departmentType": "TANDOOR" },
+        { "name": "DESSERTS", "departmentType": "PASTRY" }
+      ],
+      "items": [
+        { "name": "Paneer Tikka Angara", "description": "Char-grilled cottage cheese marinated in hung curd, Kashmiri chilli, and ajwain.", "category": "Starters", "department": "GRILL", "pricePaise": 34000, "dietaryTags": ["VEG", "GLUTEN_FREE"], "available": true, "sortOrder": 1 },
+        { "name": "Murgh Malai Kebab", "description": "Tender chicken supreme marinated in cream, cardamom, and mild white pepper.", "category": "Starters", "department": "GRILL", "pricePaise": 39000, "dietaryTags": ["NON_VEG", "GLUTEN_FREE"], "available": true, "sortOrder": 2 },
+        { "name": "Crispy Lotus Stem Honey Chilli", "description": "Wok-tossed lotus stem ribbons glazed in toasted sesame, chilli, and honey.", "category": "Starters", "department": "KITCHEN", "pricePaise": 31000, "dietaryTags": ["VEG"], "available": true, "sortOrder": 3 },
+        { "name": "Tandoori Broccoli & Almond", "description": "Florets marinated in saffron yoghurt and roasted in the clay oven.", "category": "Starters", "department": "GRILL", "pricePaise": 32000, "dietaryTags": ["VEG", "GLUTEN_FREE"], "available": true, "sortOrder": 4 },
+        { "name": "Lamb Galouti Kebab", "description": "Melt-in-mouth Lucknowi minced lamb patties served on mini ulta-tawa paratha.", "category": "Starters", "department": "GRILL", "pricePaise": 46000, "dietaryTags": ["NON_VEG"], "available": true, "sortOrder": 5 },
+
+        { "name": "Old Delhi Butter Chicken", "description": "Tandoor-roasted chicken tikka simmered in velvety tomato-fenugreek makhani gravy.", "category": "Main Course", "department": "KITCHEN", "pricePaise": 48000, "dietaryTags": ["NON_VEG", "GLUTEN_FREE"], "available": true, "sortOrder": 10 },
+        { "name": "Dal Courtyard (24-Hour Black Lentil)", "description": "Slow-simmered urad dal finished with ginger juliennes, cream, and white butter.", "category": "Main Course", "department": "KITCHEN", "pricePaise": 36000, "dietaryTags": ["VEG", "GLUTEN_FREE"], "available": true, "sortOrder": 11 },
+        { "name": "Subz Dum Biryani", "description": "Fragrant aged basmati rice layered with seasonal vegetables, saffron, and mint.", "category": "Main Course", "department": "KITCHEN", "pricePaise": 39000, "dietaryTags": ["VEG", "GLUTEN_FREE"], "available": true, "sortOrder": 12 },
+        { "name": "Hyderabadi Gosht Dum Biryani", "description": "Slow-cooked spiced mutton and long-grain basmati sealed under flaky pastry.", "category": "Main Course", "department": "KITCHEN", "pricePaise": 54000, "dietaryTags": ["NON_VEG", "GLUTEN_FREE"], "available": true, "sortOrder": 13 },
+        { "name": "Palak Paneer Lazeez", "description": "Fresh spinach purée tempered with burnt garlic, cumin, and soft malai paneer.", "category": "Main Course", "department": "KITCHEN", "pricePaise": 37000, "dietaryTags": ["VEG", "GLUTEN_FREE"], "available": true, "sortOrder": 14 },
+        { "name": "Chana Masala Amritsari", "description": "Punjabi chickpeas simmered with roasted pomegranate seeds and black cardamom.", "category": "Main Course", "department": "KITCHEN", "pricePaise": 33000, "dietaryTags": ["VEG", "VEGAN", "GLUTEN_FREE"], "available": true, "sortOrder": 15 },
+
+        { "name": "Masala Dosa Crisp", "description": "Fermented rice-lentil crepe stuffed with spiced potato masala, coconut chutney, and sambar.", "category": "Snacks", "department": "KITCHEN", "pricePaise": 24000, "dietaryTags": ["VEG", "VEGAN", "GLUTEN_FREE"], "available": true, "sortOrder": 20 },
+        { "name": "Punjabi Samosa Platter", "description": "Crisp pastry triangles filled with cumin-spiced potatoes and green peas, mint chutney.", "category": "Snacks", "department": "KITCHEN", "pricePaise": 19000, "dietaryTags": ["VEG", "VEGAN"], "available": true, "sortOrder": 21 },
+        { "name": "Garlic Butter Naan Basket", "description": "Assorted tandoor-baked garlic naan and tandoori roti brushed with clarified butter.", "category": "Snacks", "department": "GRILL", "pricePaise": 18000, "dietaryTags": ["VEG"], "available": true, "sortOrder": 22 },
+        { "name": "Keema Pav Bombay Style", "description": "Spiced minced lamb masala served with toasted buttered brioche pav.", "category": "Snacks", "department": "KITCHEN", "pricePaise": 34000, "dietaryTags": ["NON_VEG"], "available": false, "sortOrder": 23 },
+
+        { "name": "Artisanal Masala Chai", "description": "Assam CTC tea brewed with crushed green cardamom, ginger, and cinnamon.", "category": "Beverages", "department": "BAR", "pricePaise": 14000, "dietaryTags": ["VEG", "GLUTEN_FREE"], "available": true, "sortOrder": 30 },
+        { "name": "Aam Panna Mint Fizz", "description": "Roasted raw mango concentrate shaken with black salt, mint, and sparkling soda.", "category": "Beverages", "department": "BAR", "pricePaise": 18000, "dietaryTags": ["VEG", "VEGAN", "GLUTEN_FREE"], "available": true, "sortOrder": 31 },
+        { "name": "Kesar Pista Lassi", "description": "Churned creamy yoghurt sweetened with saffron strands and crushed pistachios.", "category": "Beverages", "department": "BAR", "pricePaise": 21000, "dietaryTags": ["VEG", "GLUTEN_FREE"], "available": true, "sortOrder": 32 },
+        { "name": "Fresh Lime Ginger Cooler", "description": "Pressed lime juice, muddled ginger, and chilled soda over crushed ice.", "category": "Beverages", "department": "BAR", "pricePaise": 15000, "dietaryTags": ["VEG", "VEGAN", "GLUTEN_FREE"], "available": true, "sortOrder": 33 },
+        { "name": "South Indian Filter Kaapi", "description": "Traditional decoction coffee frothed with farm milk in brass davara.", "category": "Beverages", "department": "BAR", "pricePaise": 16000, "dietaryTags": ["VEG", "GLUTEN_FREE"], "available": true, "sortOrder": 34 },
+
+        { "name": "Warm Gulab Jamun with Rabri", "description": "Cardamom-infused milk dumplings poached in rose syrup with reduced saffron milk.", "category": "Desserts", "department": "DESSERTS", "pricePaise": 23000, "dietaryTags": ["VEG"], "available": true, "sortOrder": 40 },
+        { "name": "Shahi Tukda Pistachio", "description": "Saffron-soaked brioche topped with thickened cardamom cream and silver leaf.", "category": "Desserts", "department": "DESSERTS", "pricePaise": 26000, "dietaryTags": ["VEG"], "available": true, "sortOrder": 41 },
+        { "name": "Malai Kulfi Falooda", "description": "Slow-frozen reduced milk kulfi served with rose vermicelli and basil seeds.", "category": "Desserts", "department": "DESSERTS", "pricePaise": 25000, "dietaryTags": ["VEG", "GLUTEN_FREE"], "available": true, "sortOrder": 42 },
+        { "name": "Coconut Jaggery Payasam", "description": "Traditional South Indian rice pudding simmered in coconut milk and palm jaggery.", "category": "Desserts", "department": "DESSERTS", "pricePaise": 22000, "dietaryTags": ["VEG", "VEGAN", "GLUTEN_FREE"], "available": true, "sortOrder": 43 }
+      ]
+    }
+  ]
+}

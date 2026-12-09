@@ -9,8 +9,8 @@ spring:
     driver-class-name: org.postgresql.Driver
     hikari:
       pool-name: VenueNexusHikariCP
-      maximum-pool-size: 20
-      minimum-idle: 5
+      maximum-pool-size: ${HIKARI_MAX_POOL_SIZE:20}
+      minimum-idle: ${HIKARI_MIN_IDLE:5}
       idle-timeout: 300000
       connection-timeout: 20000
       max-lifetime: 1200000
@@ -23,6 +23,8 @@ spring:
     properties:
       hibernate:
         format_sql: true
+        jdbc:
+          time_zone: UTC
     show-sql: false
 
   flyway:
@@ -31,7 +33,7 @@ spring:
     locations: classpath:db/migration
 
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
 
 management:
   endpoints:
@@ -45,3 +47,12 @@ management:
     export:
       prometheus:
         enabled: true
+
+nexus:
+  security:
+    otp-pepper: ${OTP_PEPPER:local-dev-otp-pepper-override-in-env}
+    mobile-hash-pepper: ${MOBILE_HASH_PEPPER:local-dev-mobile-hash-pepper-override-in-env}
+    # 32-byte (256-bit) Base64-encoded AES-GCM key; MUST be overridden via MOBILE_ENC_KEY in non-local environments
+    mobile-encryption-key: ${MOBILE_ENC_KEY:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+  seed:
+    demo-catalogue-enabled: ${DEMO_CATALOGUE_SEED_ENABLED:false}

@@ -1,0 +1,539 @@
+{
+  "id": "venue-nexus",
+  "realm": "venue-nexus",
+  "displayName": "VENUE NEXUS",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "accessTokenLifespan": 900,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 21600,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "maxFailureWaitSeconds": 900,
+  "minimumQuickLoginWaitSeconds": 60,
+  "waitIncrementSeconds": 60,
+  "quickLoginCheckMilliSeconds": 1000,
+  "maxDeltaTimeSeconds": 43200,
+  "failureFactor": 5,
+  "otpPolicyType": "totp",
+  "otpPolicyAlgorithm": "HmacSHA1",
+  "otpPolicyDigits": 6,
+  "otpPolicyLookAheadWindow": 1,
+  "otpPolicyPeriod": 30,
+  "browserFlow": "venue-nexus-browser",
+  "requiredActions": [
+    {
+      "alias": "CONFIGURE_TOTP",
+      "name": "Configure OTP",
+      "providerId": "CONFIGURE_TOTP",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 10
+    },
+    {
+      "alias": "UPDATE_PASSWORD",
+      "name": "Update Password",
+      "providerId": "UPDATE_PASSWORD",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 30
+    }
+  ],
+  "authenticatorConfig": [
+    {
+      "alias": "cond-role-platform-admin",
+      "config": {
+        "condUserRole": "PLATFORM_ADMIN",
+        "negate": "false"
+      }
+    },
+    {
+      "alias": "cond-role-tenant-admin",
+      "config": {
+        "condUserRole": "TENANT_ADMIN",
+        "negate": "false"
+      }
+    },
+    {
+      "alias": "cond-role-venue-manager",
+      "config": {
+        "condUserRole": "VENUE_MANAGER",
+        "negate": "false"
+      }
+    }
+  ],
+  "authenticationFlows": [
+    {
+      "alias": "venue-nexus-browser",
+      "description": "Browser login enforcing conditional TOTP MFA for PLATFORM_ADMIN, TENANT_ADMIN, and VENUE_MANAGER",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "authenticatorFlow": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 10
+        },
+        {
+          "authenticator": "identity-provider-redirector",
+          "authenticatorFlow": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 20
+        },
+        {
+          "flowAlias": "venue-nexus-forms",
+          "authenticatorFlow": true,
+          "requirement": "ALTERNATIVE",
+          "priority": 30
+        }
+      ]
+    },
+    {
+      "alias": "venue-nexus-forms",
+      "description": "Username/password followed by role-conditional TOTP OTP",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-username-password-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10
+        },
+        {
+          "flowAlias": "conditional-otp-platform-admin",
+          "authenticatorFlow": true,
+          "requirement": "CONDITIONAL",
+          "priority": 20
+        },
+        {
+          "flowAlias": "conditional-otp-tenant-admin",
+          "authenticatorFlow": true,
+          "requirement": "CONDITIONAL",
+          "priority": 30
+        },
+        {
+          "flowAlias": "conditional-otp-venue-manager",
+          "authenticatorFlow": true,
+          "requirement": "CONDITIONAL",
+          "priority": 40
+        }
+      ]
+    },
+    {
+      "alias": "conditional-otp-platform-admin",
+      "description": "Require TOTP for PLATFORM_ADMIN",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "conditional-user-role",
+          "authenticatorConfig": "cond-role-platform-admin",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 20
+        }
+      ]
+    },
+    {
+      "alias": "conditional-otp-tenant-admin",
+      "description": "Require TOTP for TENANT_ADMIN",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "conditional-user-role",
+          "authenticatorConfig": "cond-role-tenant-admin",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 20
+        }
+      ]
+    },
+    {
+      "alias": "conditional-otp-venue-manager",
+      "description": "Require TOTP for VENUE_MANAGER",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "conditional-user-role",
+          "authenticatorConfig": "cond-role-venue-manager",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 20
+        }
+      ]
+    }
+  ],
+  "roles": {
+    "realm": [
+      {
+        "name": "PLATFORM_ADMIN",
+        "description": "Operates the VENUE NEXUS platform; no tenant_id"
+      },
+      {
+        "name": "TENANT_ADMIN",
+        "description": "Administers all venues within a single tenant"
+      },
+      {
+        "name": "VENUE_MANAGER",
+        "description": "Manages assigned venues within a tenant"
+      },
+      {
+        "name": "SUPERVISOR",
+        "description": "Supervises assigned venues within a tenant"
+      },
+      {
+        "name": "STAFF",
+        "description": "Waiter / floor staff confirming customer sessions at assigned venues"
+      }
+    ]
+  },
+  "clientScopes": [
+    {
+      "name": "venue-nexus-claims",
+      "description": "Maps tenant_id, venue_ids, and realm roles into OIDC tokens",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "tenant-id-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "tenant_id",
+            "claim.name": "tenant_id",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "multivalued": "false"
+          }
+        },
+        {
+          "name": "venue-ids-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "venue_ids",
+            "claim.name": "venue_ids",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "multivalued": "true",
+            "aggregate.attrs": "true"
+          }
+        },
+        {
+          "name": "realm-roles-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "multivalued": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "defaultDefaultClientScopes": [
+    "profile",
+    "email",
+    "roles",
+    "web-origins",
+    "venue-nexus-claims"
+  ],
+  "clients": [
+    {
+      "clientId": "staff-mobile",
+      "name": "VENUE NEXUS Staff Operations Mobile",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "com.venuenexus.staff://callback/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "use.refresh.tokens": "true",
+        "post.logout.redirect.uris": "com.venuenexus.staff://logout/*"
+      },
+      "defaultClientScopes": [
+        "profile",
+        "email",
+        "roles",
+        "web-origins",
+        "venue-nexus-claims"
+      ]
+    },
+    {
+      "clientId": "staff-web",
+      "name": "VENUE NEXUS Staff Web Portal",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:5173/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "use.refresh.tokens": "true",
+        "post.logout.redirect.uris": "http://localhost:5173/*"
+      },
+      "defaultClientScopes": [
+        "profile",
+        "email",
+        "roles",
+        "web-origins",
+        "venue-nexus-claims"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "10000000-0000-0000-0000-000000000001",
+      "username": "platform.admin@example.test",
+      "email": "platform.admin@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Platform",
+      "lastName": "Admin",
+      "requiredActions": [
+        "CONFIGURE_TOTP"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_USER_PASSWORD}",
+          "temporary": true
+        }
+      ],
+      "realmRoles": [
+        "PLATFORM_ADMIN"
+      ]
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000101",
+      "username": "tenant-a.admin@example.test",
+      "email": "tenant-a.admin@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Aarav",
+      "lastName": "TenantAdmin",
+      "attributes": {
+        "tenant_id": [
+          "11111111-1111-1111-1111-111111111111"
+        ]
+      },
+      "requiredActions": [
+        "CONFIGURE_TOTP"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_USER_PASSWORD}",
+          "temporary": true
+        }
+      ],
+      "realmRoles": [
+        "TENANT_ADMIN"
+      ]
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000102",
+      "username": "tenant-a.manager@example.test",
+      "email": "tenant-a.manager@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Meera",
+      "lastName": "VenueManager",
+      "attributes": {
+        "tenant_id": [
+          "11111111-1111-1111-1111-111111111111"
+        ],
+        "venue_ids": [
+          "aaaa1111-1111-1111-1111-111111111111"
+        ]
+      },
+      "requiredActions": [
+        "CONFIGURE_TOTP"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_USER_PASSWORD}",
+          "temporary": true
+        }
+      ],
+      "realmRoles": [
+        "VENUE_MANAGER"
+      ]
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000103",
+      "username": "tenant-a.staff@example.test",
+      "email": "tenant-a.staff@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Rohan",
+      "lastName": "Waiter",
+      "attributes": {
+        "tenant_id": [
+          "11111111-1111-1111-1111-111111111111"
+        ],
+        "venue_ids": [
+          "aaaa1111-1111-1111-1111-111111111111"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_USER_PASSWORD}",
+          "temporary": true
+        }
+      ],
+      "realmRoles": [
+        "STAFF"
+      ]
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000201",
+      "username": "tenant-b.admin@example.test",
+      "email": "tenant-b.admin@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Bhavna",
+      "lastName": "TenantAdmin",
+      "attributes": {
+        "tenant_id": [
+          "22222222-2222-2222-2222-222222222222"
+        ]
+      },
+      "requiredActions": [
+        "CONFIGURE_TOTP"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_USER_PASSWORD}",
+          "temporary": true
+        }
+      ],
+      "realmRoles": [
+        "TENANT_ADMIN"
+      ]
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000202",
+      "username": "tenant-b.manager@example.test",
+      "email": "tenant-b.manager@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Kiran",
+      "lastName": "VenueManager",
+      "attributes": {
+        "tenant_id": [
+          "22222222-2222-2222-2222-222222222222"
+        ],
+        "venue_ids": [
+          "bbbb1111-1111-1111-1111-111111111111"
+        ]
+      },
+      "requiredActions": [
+        "CONFIGURE_TOTP"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_USER_PASSWORD}",
+          "temporary": true
+        }
+      ],
+      "realmRoles": [
+        "VENUE_MANAGER"
+      ]
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000203",
+      "username": "tenant-b.staff@example.test",
+      "email": "tenant-b.staff@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Sonia",
+      "lastName": "Waiter",
+      "attributes": {
+        "tenant_id": [
+          "22222222-2222-2222-2222-222222222222"
+        ],
+        "venue_ids": [
+          "bbbb1111-1111-1111-1111-111111111111"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_USER_PASSWORD}",
+          "temporary": true
+        }
+      ],
+      "realmRoles": [
+        "STAFF"
+      ]
+    }
+  ]
+}

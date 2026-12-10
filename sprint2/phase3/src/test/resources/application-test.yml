@@ -1,0 +1,14 @@
+# Test profile configuration (Testcontainers supplies datasource & Redis dynamically)
+spring:
+  flyway:
+    enabled: true
+    locations: classpath:db/standalone
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8081/realms/venue-nexus
+
+nexus:
+  session:
+    credential-signing-key: test-only-session-credential-signing-key-minimum-32-bytes-long!

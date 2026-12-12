@@ -4,6 +4,8 @@ import com.venuenexus.audit.service.AuditLogService;
 import com.venuenexus.common.filter.TraceIdFilter;
 import com.venuenexus.security.denylist.TokenDenylist;
 import com.venuenexus.security.filter.StaffJwtFilter;
+import com.venuenexus.security.filter.CustomerSessionAuthenticationFilter;
+import com.venuenexus.common.context.CustomerContextVerifier;
 import com.venuenexus.security.handler.JsonAccessDeniedHandler;
 import com.venuenexus.security.handler.JsonAuthenticationEntryPoint;
 import com.venuenexus.security.jwt.StaffJwtService;
@@ -85,7 +87,7 @@ public class SecurityConfig {
 
         config.setAllowedOrigins(origins);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key", "X-Trace-Id"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key", "X-Trace-Id", "X-Session-Id", "X-QR-Token"));
         config.setExposedHeaders(List.of(TraceIdFilter.TRACE_HEADER));
         config.setAllowCredentials(true);
         config.setMaxAge(3600L);
@@ -115,9 +117,25 @@ public class SecurityConfig {
     }
 
     @Bean
+    public CustomerSessionAuthenticationFilter customerSessionAuthenticationFilter(
+            CustomerContextVerifier customerContextVerifier,
+            JsonAuthenticationEntryPoint authenticationEntryPoint) {
+        return new CustomerSessionAuthenticationFilter(customerContextVerifier, authenticationEntryPoint);
+    }
+
+    @Bean
+    public FilterRegistrationBean<CustomerSessionAuthenticationFilter> customerSessionAuthenticationFilterRegistration(
+            CustomerSessionAuthenticationFilter filter) {
+        FilterRegistrationBean<CustomerSessionAuthenticationFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
+    @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             StaffJwtFilter staffJwtFilter,
+            CustomerSessionAuthenticationFilter customerSessionAuthenticationFilter,
             JsonAuthenticationEntryPoint authenticationEntryPoint,
             JsonAccessDeniedHandler accessDeniedHandler,
             CorsConfigurationSource corsConfigurationSource) throws Exception {
@@ -151,7 +169,8 @@ public class SecurityConfig {
                     auth.requestMatchers("/api/v1/**", "/test/**").authenticated()
                             .anyRequest().denyAll(); // Strict deny-by-default!
                 })
-                .addFilterBefore(staffJwtFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(staffJwtFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(customerSessionAuthenticationFilter, StaffJwtFilter.class);
 
         return http.build();
     }

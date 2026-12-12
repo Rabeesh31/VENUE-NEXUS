@@ -1,0 +1,469 @@
+﻿VENUE-NEXUS preserved integration attempt file-level report
+Base: d5f3c569314dc2f49014fac4584d155c6292e2bd
+Stash index snapshot: cb58bdc83a115c760795f0f74dcb9b55e1a678b5
+
+=== HEAD to staged/index snapshot (full file-level status) ===
+A	backend/INTEGRATION_REPORT.md
+A	backend/README.md
+M	backend/pom.xml
+D	backend/src/main/java/com/venuenexus/audit/adapter/AuditStoreConfig.java
+D	backend/src/main/java/com/venuenexus/audit/adapter/InMemoryAuditLogStore.java
+D	backend/src/main/java/com/venuenexus/audit/adapter/JdbcAuditLogStore.java
+D	backend/src/main/java/com/venuenexus/audit/model/AuditEvent.java
+D	backend/src/main/java/com/venuenexus/audit/model/AuditEventType.java
+D	backend/src/main/java/com/venuenexus/audit/model/AuditRecord.java
+D	backend/src/main/java/com/venuenexus/audit/package-info.java
+D	backend/src/main/java/com/venuenexus/audit/port/AuditLogStore.java
+D	backend/src/main/java/com/venuenexus/audit/service/AuditDetailsSanitizer.java
+D	backend/src/main/java/com/venuenexus/audit/service/AuditLogService.java
+A	backend/src/main/java/com/venuenexus/cart/controller/CustomerCartController.java
+A	backend/src/main/java/com/venuenexus/cart/dto/CartItemRequest.java
+A	backend/src/main/java/com/venuenexus/cart/dto/CartResponse.java
+A	backend/src/main/java/com/venuenexus/cart/entity/CartItem.java
+A	backend/src/main/java/com/venuenexus/cart/entity/ServerSideCart.java
+A	backend/src/main/java/com/venuenexus/cart/package-info.java
+A	backend/src/main/java/com/venuenexus/cart/repository/CartItemRepository.java
+A	backend/src/main/java/com/venuenexus/cart/repository/ServerSideCartRepository.java
+A	backend/src/main/java/com/venuenexus/cart/service/CartService.java
+A	backend/src/main/java/com/venuenexus/catalogue/controller/CustomerMenuController.java
+A	backend/src/main/java/com/venuenexus/catalogue/controller/StaffCatalogueController.java
+A	backend/src/main/java/com/venuenexus/catalogue/dto/MenuItemRequest.java
+A	backend/src/main/java/com/venuenexus/catalogue/dto/MenuItemResponse.java
+A	backend/src/main/java/com/venuenexus/catalogue/entity/MenuItem.java
+A	backend/src/main/java/com/venuenexus/catalogue/package-info.java
+A	backend/src/main/java/com/venuenexus/catalogue/repository/MenuItemRepository.java
+A	backend/src/main/java/com/venuenexus/catalogue/seed/DemoCatalogueSeedRunner.java
+A	backend/src/main/java/com/venuenexus/catalogue/seed/DemoCatalogueSeedService.java
+A	backend/src/main/java/com/venuenexus/catalogue/service/CatalogueService.java
+A	backend/src/main/java/com/venuenexus/common/context/AuthContext.java
+A	backend/src/main/java/com/venuenexus/common/context/HeaderRequestContextResolver.java
+A	backend/src/main/java/com/venuenexus/common/context/RequestContextResolver.java
+A	backend/src/main/java/com/venuenexus/common/dto/PagedResponse.java
+D	backend/src/main/java/com/venuenexus/common/error/ApiError.java
+D	backend/src/main/java/com/venuenexus/common/error/ApiException.java
+D	backend/src/main/java/com/venuenexus/common/error/ErrorCode.java
+D	backend/src/main/java/com/venuenexus/common/error/GlobalExceptionHandler.java
+A	backend/src/main/java/com/venuenexus/common/exception/ApiErrorResponse.java
+A	backend/src/main/java/com/venuenexus/common/exception/BusinessRuleException.java
+A	backend/src/main/java/com/venuenexus/common/exception/ConflictException.java
+A	backend/src/main/java/com/venuenexus/common/exception/DomainException.java
+A	backend/src/main/java/com/venuenexus/common/exception/ForbiddenException.java
+A	backend/src/main/java/com/venuenexus/common/exception/GlobalExceptionHandler.java
+A	backend/src/main/java/com/venuenexus/common/exception/ResourceNotFoundException.java
+A	backend/src/main/java/com/venuenexus/common/exception/UnauthorizedException.java
+D	backend/src/main/java/com/venuenexus/common/filter/TraceIdFilter.java
+D	backend/src/main/java/com/venuenexus/common/pagination/PageParams.java
+D	backend/src/main/java/com/venuenexus/common/pagination/PageResponse.java
+A	backend/src/main/java/com/venuenexus/common/security/AesGcmSensitiveDataCryptoService.java
+A	backend/src/main/java/com/venuenexus/common/security/CryptoProperties.java
+A	backend/src/main/java/com/venuenexus/common/security/SensitiveDataCryptoService.java
+D	backend/src/main/java/com/venuenexus/common/util/ClientIpResolver.java
+A	backend/src/main/java/com/venuenexus/common/util/MoneyUtils.java
+A	backend/src/main/java/com/venuenexus/common/util/PaginationUtils.java
+A	backend/src/main/java/com/venuenexus/config/CryptoConfig.java
+M	backend/src/main/java/com/venuenexus/config/DatabaseConfig.java
+D	backend/src/main/java/com/venuenexus/dev/DevFallbackConfig.java
+D	backend/src/main/java/com/venuenexus/dev/LocalBootstrapConfig.java
+D	backend/src/main/java/com/venuenexus/identity/api/AuthController.java
+D	backend/src/main/java/com/venuenexus/identity/api/LoginRequest.java
+D	backend/src/main/java/com/venuenexus/identity/api/LoginResponse.java
+D	backend/src/main/java/com/venuenexus/identity/api/LogoutRequest.java
+D	backend/src/main/java/com/venuenexus/identity/api/RefreshRequest.java
+D	backend/src/main/java/com/venuenexus/identity/api/StaffUserController.java
+D	backend/src/main/java/com/venuenexus/identity/api/UserSummaryDto.java
+D	backend/src/main/java/com/venuenexus/identity/dto/CreateStaffUserRequest.java
+D	backend/src/main/java/com/venuenexus/identity/dto/StaffUserResponse.java
+D	backend/src/main/java/com/venuenexus/identity/dto/UpdateStaffUserRequest.java
+D	backend/src/main/java/com/venuenexus/identity/model/UserStatus.java
+M	backend/src/main/java/com/venuenexus/identity/repository/AppUserRepository.java
+D	backend/src/main/java/com/venuenexus/identity/service/AccountUnlockService.java
+D	backend/src/main/java/com/venuenexus/identity/service/AppUserTokenValidator.java
+D	backend/src/main/java/com/venuenexus/identity/service/AuthService.java
+D	backend/src/main/java/com/venuenexus/identity/service/AuthenticationLookupService.java
+D	backend/src/main/java/com/venuenexus/identity/service/DefaultTenantStatusService.java
+D	backend/src/main/java/com/venuenexus/identity/service/LoginAttemptService.java
+D	backend/src/main/java/com/venuenexus/identity/service/LogoutService.java
+D	backend/src/main/java/com/venuenexus/identity/service/PasswordVerifier.java
+D	backend/src/main/java/com/venuenexus/identity/service/RefreshTokenService.java
+D	backend/src/main/java/com/venuenexus/identity/service/StaffUserManagementService.java
+D	backend/src/main/java/com/venuenexus/identity/service/TenantStatusService.java
+D	backend/src/main/java/com/venuenexus/identity/service/TokenHashUtil.java
+A	backend/src/main/java/com/venuenexus/order/controller/CustomerOrderController.java
+A	backend/src/main/java/com/venuenexus/order/dto/PlaceOrderResponse.java
+A	backend/src/main/java/com/venuenexus/order/entity/CustomerOrder.java
+A	backend/src/main/java/com/venuenexus/order/entity/OrderItem.java
+A	backend/src/main/java/com/venuenexus/order/entity/OrderStatus.java
+A	backend/src/main/java/com/venuenexus/order/package-info.java
+A	backend/src/main/java/com/venuenexus/order/repository/CustomerOrderRepository.java
+A	backend/src/main/java/com/venuenexus/order/repository/OrderItemRepository.java
+A	backend/src/main/java/com/venuenexus/order/service/OrderCutoffPolicy.java
+A	backend/src/main/java/com/venuenexus/order/service/OrderService.java
+A	backend/src/main/java/com/venuenexus/order/service/SessionBillService.java
+A	backend/src/main/java/com/venuenexus/otp/entity/OtpChallenge.java
+A	backend/src/main/java/com/venuenexus/otp/entity/OtpChallengeStatus.java
+A	backend/src/main/java/com/venuenexus/otp/package-info.java
+A	backend/src/main/java/com/venuenexus/otp/repository/OtpChallengeRepository.java
+D	backend/src/main/java/com/venuenexus/outbox/package-info.java
+M	backend/src/main/java/com/venuenexus/platform/entity/AuditLog.java
+M	backend/src/main/java/com/venuenexus/platform/repository/AuditLogRepository.java
+A	backend/src/main/java/com/venuenexus/port/CartPort.java
+A	backend/src/main/java/com/venuenexus/port/SessionBillPort.java
+D	backend/src/main/java/com/venuenexus/resource/QrConfig.java
+D	backend/src/main/java/com/venuenexus/resource/adapter/AuditPortAdapter.java
+D	backend/src/main/java/com/venuenexus/resource/adapter/SecurityCallerContextAdapter.java
+D	backend/src/main/java/com/venuenexus/resource/adapter/VenueLookupAdapter.java
+A	backend/src/main/java/com/venuenexus/resource/controller/StaffResourceController.java
+D	backend/src/main/java/com/venuenexus/resource/domain/ActivationPolicy.java
+D	backend/src/main/java/com/venuenexus/resource/domain/QrStatus.java
+D	backend/src/main/java/com/venuenexus/resource/domain/Resource.java
+D	backend/src/main/java/com/venuenexus/resource/domain/ResourceQr.java
+D	backend/src/main/java/com/venuenexus/resource/domain/ResourceStatus.java
+D	backend/src/main/java/com/venuenexus/resource/domain/ResourceType.java
+A	backend/src/main/java/com/venuenexus/resource/dto/CreateResourceRequest.java
+D	backend/src/main/java/com/venuenexus/resource/dto/Dtos.java
+A	backend/src/main/java/com/venuenexus/resource/dto/ResourceResponse.java
+A	backend/src/main/java/com/venuenexus/resource/dto/UpdateResourceRequest.java
+A	backend/src/main/java/com/venuenexus/resource/dto/UpdateResourceStatusRequest.java
+A	backend/src/main/java/com/venuenexus/resource/entity/QrCredential.java
+A	backend/src/main/java/com/venuenexus/resource/entity/QrCredentialStatus.java
+A	backend/src/main/java/com/venuenexus/resource/entity/Resource.java
+A	backend/src/main/java/com/venuenexus/resource/entity/ResourceQr.java
+A	backend/src/main/java/com/venuenexus/resource/entity/ResourceStatus.java
+M	backend/src/main/java/com/venuenexus/resource/package-info.java
+D	backend/src/main/java/com/venuenexus/resource/port/Ports.java
+D	backend/src/main/java/com/venuenexus/resource/qr/MatrixQrImages.java
+D	backend/src/main/java/com/venuenexus/resource/qr/QrRenderer.java
+D	backend/src/main/java/com/venuenexus/resource/qr/QrTokenService.java
+D	backend/src/main/java/com/venuenexus/resource/qr/ZxingQrRenderer.java
+D	backend/src/main/java/com/venuenexus/resource/repo/ResourceQrRepository.java
+D	backend/src/main/java/com/venuenexus/resource/repo/ResourceRepository.java
+A	backend/src/main/java/com/venuenexus/resource/repository/QrCredentialRepository.java
+A	backend/src/main/java/com/venuenexus/resource/repository/ResourceQrRepository.java
+A	backend/src/main/java/com/venuenexus/resource/repository/ResourceQueryRepository.java
+A	backend/src/main/java/com/venuenexus/resource/repository/ResourceRepository.java
+D	backend/src/main/java/com/venuenexus/resource/service/QrService.java
+M	backend/src/main/java/com/venuenexus/resource/service/ResourceService.java
+D	backend/src/main/java/com/venuenexus/resource/web/ResourceController.java
+D	backend/src/main/java/com/venuenexus/security/OpenApiConfig.java
+D	backend/src/main/java/com/venuenexus/security/SecurityConfig.java
+D	backend/src/main/java/com/venuenexus/security/StaffRole.java
+D	backend/src/main/java/com/venuenexus/security/authz/DefaultScopeEnforcer.java
+D	backend/src/main/java/com/venuenexus/security/authz/Roles.java
+D	backend/src/main/java/com/venuenexus/security/authz/ScopeEnforcer.java
+D	backend/src/main/java/com/venuenexus/security/authz/ScopeEnforcerImpl.java
+D	backend/src/main/java/com/venuenexus/security/authz/SecurityExpressions.java
+D	backend/src/main/java/com/venuenexus/security/authz/TenantScopedGuard.java
+D	backend/src/main/java/com/venuenexus/security/context/CurrentStaff.java
+D	backend/src/main/java/com/venuenexus/security/context/ScopeContext.java
+D	backend/src/main/java/com/venuenexus/security/context/TenantContext.java
+D	backend/src/main/java/com/venuenexus/security/denylist/RedisTokenDenylist.java
+D	backend/src/main/java/com/venuenexus/security/denylist/TokenDenylist.java
+D	backend/src/main/java/com/venuenexus/security/filter/RateLimitingFilter.java
+D	backend/src/main/java/com/venuenexus/security/filter/StaffJwtFilter.java
+D	backend/src/main/java/com/venuenexus/security/handler/JsonAccessDeniedHandler.java
+D	backend/src/main/java/com/venuenexus/security/handler/JsonAuthenticationEntryPoint.java
+D	backend/src/main/java/com/venuenexus/security/jwt/AccessToken.java
+D	backend/src/main/java/com/venuenexus/security/jwt/CurrentStaffTokenValidator.java
+D	backend/src/main/java/com/venuenexus/security/jwt/StaffJwtService.java
+D	backend/src/main/java/com/venuenexus/security/jwt/StaffTokenClaims.java
+D	backend/src/main/java/com/venuenexus/security/jwt/TokenType.java
+D	backend/src/main/java/com/venuenexus/security/metrics/AuthMetricsService.java
+D	backend/src/main/java/com/venuenexus/security/package-info.java
+A	backend/src/main/java/com/venuenexus/session/api/CreatePendingCommand.java
+A	backend/src/main/java/com/venuenexus/session/api/PendingSession.java
+A	backend/src/main/java/com/venuenexus/session/api/RejectReason.java
+A	backend/src/main/java/com/venuenexus/session/api/SessionService.java
+A	backend/src/main/java/com/venuenexus/session/api/SessionView.java
+A	backend/src/main/java/com/venuenexus/session/api/StaffActor.java
+A	backend/src/main/java/com/venuenexus/session/controller/CustomerSessionController.java
+A	backend/src/main/java/com/venuenexus/session/controller/StaffSessionController.java
+A	backend/src/main/java/com/venuenexus/session/entity/CustomerSession.java
+A	backend/src/main/java/com/venuenexus/session/entity/SessionEndReason.java
+A	backend/src/main/java/com/venuenexus/session/entity/SessionState.java
+A	backend/src/main/java/com/venuenexus/session/package-info.java
+A	backend/src/main/java/com/venuenexus/session/repository/CustomerSessionRepository.java
+A	backend/src/main/java/com/venuenexus/session/service/ActiveSessionValidator.java
+A	backend/src/main/java/com/venuenexus/session/service/CustomerSessionView.java
+A	backend/src/main/java/com/venuenexus/session/service/SessionServiceImpl.java
+D	backend/src/main/java/com/venuenexus/venue/api/DepartmentController.java
+D	backend/src/main/java/com/venuenexus/venue/api/LocationController.java
+D	backend/src/main/java/com/venuenexus/venue/api/OrganisationController.java
+D	backend/src/main/java/com/venuenexus/venue/api/SpaceController.java
+D	backend/src/main/java/com/venuenexus/venue/api/TenantController.java
+A	backend/src/main/java/com/venuenexus/venue/controller/StaffVenueController.java
+M	backend/src/main/java/com/venuenexus/venue/dto/CreateDepartmentRequest.java
+D	backend/src/main/java/com/venuenexus/venue/dto/CreateLocationRequest.java
+M	backend/src/main/java/com/venuenexus/venue/dto/CreateOrganisationRequest.java
+M	backend/src/main/java/com/venuenexus/venue/dto/CreateSpaceRequest.java
+D	backend/src/main/java/com/venuenexus/venue/dto/CreateTenantRequest.java
+A	backend/src/main/java/com/venuenexus/venue/dto/CreateVenueRequest.java
+M	backend/src/main/java/com/venuenexus/venue/dto/DepartmentResponse.java
+D	backend/src/main/java/com/venuenexus/venue/dto/LocationResponse.java
+M	backend/src/main/java/com/venuenexus/venue/dto/OrganisationResponse.java
+M	backend/src/main/java/com/venuenexus/venue/dto/SpaceResponse.java
+D	backend/src/main/java/com/venuenexus/venue/dto/TenantResponse.java
+D	backend/src/main/java/com/venuenexus/venue/dto/UpdateDepartmentRequest.java
+D	backend/src/main/java/com/venuenexus/venue/dto/UpdateLocationRequest.java
+D	backend/src/main/java/com/venuenexus/venue/dto/UpdateOrganisationRequest.java
+D	backend/src/main/java/com/venuenexus/venue/dto/UpdateSpaceRequest.java
+D	backend/src/main/java/com/venuenexus/venue/dto/UpdateTenantRequest.java
+A	backend/src/main/java/com/venuenexus/venue/dto/UpdateVenueRequest.java
+A	backend/src/main/java/com/venuenexus/venue/dto/VenueResponse.java
+A	backend/src/main/java/com/venuenexus/venue/repository/LocationQueryRepository.java
+M	backend/src/main/java/com/venuenexus/venue/repository/LocationRepository.java
+D	backend/src/main/java/com/venuenexus/venue/service/DepartmentManagementService.java
+D	backend/src/main/java/com/venuenexus/venue/service/LocationManagementService.java
+D	backend/src/main/java/com/venuenexus/venue/service/OrganisationManagementService.java
+D	backend/src/main/java/com/venuenexus/venue/service/SpaceManagementService.java
+D	backend/src/main/java/com/venuenexus/venue/service/TenantManagementService.java
+A	backend/src/main/java/com/venuenexus/venue/service/VenueService.java
+M	backend/src/main/resources/application-local.yml
+M	backend/src/main/resources/application.yml
+M	backend/src/main/resources/db/migration/README.md
+A	backend/src/main/resources/db/migration/V005__qr_credential.sql
+A	backend/src/main/resources/db/migration/V006__otp_challenge.sql
+A	backend/src/main/resources/db/migration/V007__customer_session.sql
+A	backend/src/main/resources/db/migration/V008__menu_item.sql
+A	backend/src/main/resources/db/migration/V009__server_side_cart.sql
+A	backend/src/main/resources/db/migration/V010__customer_order_and_order_item.sql
+M	backend/src/main/resources/db/migration/V4__platform_foundation.sql
+D	backend/src/main/resources/db/migration/V5__least_privilege_roles.sql
+A	backend/src/main/resources/db/seed/demo-catalogue-seed.json
+A	backend/src/main/resources/db/seed/demo-catalogue-seed.sql
+D	backend/src/main/resources/logback-spring.xml
+A	backend/src/test/java/com/venuenexus/architecture/ArchitectureBoundaryTest.java
+D	backend/src/test/java/com/venuenexus/architecture/ArchitectureRulesTest.java
+D	backend/src/test/java/com/venuenexus/architecture/ArchitectureTest.java
+D	backend/src/test/java/com/venuenexus/audit/adapter/PostgresAuditLogStoreTest.java
+D	backend/src/test/java/com/venuenexus/audit/service/AuditLogServiceTest.java
+A	backend/src/test/java/com/venuenexus/catalogue/seed/DemoCatalogueSeedIntegrationTest.java
+D	backend/src/test/java/com/venuenexus/common/SecretSafetyLoggingTest.java
+D	backend/src/test/java/com/venuenexus/common/error/ErrorCodeContractSyncTest.java
+D	backend/src/test/java/com/venuenexus/common/error/GlobalExceptionHandlerTest.java
+D	backend/src/test/java/com/venuenexus/common/filter/TraceIdFilterTest.java
+D	backend/src/test/java/com/venuenexus/common/pagination/PaginationTest.java
+A	backend/src/test/java/com/venuenexus/common/security/SensitiveDataSecurityUnitTest.java
+D	backend/src/test/java/com/venuenexus/common/util/ClientIpResolverTest.java
+D	backend/src/test/java/com/venuenexus/common/web/TestErrorController.java
+A	backend/src/test/java/com/venuenexus/db/DatabaseConstraintsIntegrationTest.java
+A	backend/src/test/java/com/venuenexus/db/FlywayMigrationIntegrationTest.java
+A	backend/src/test/java/com/venuenexus/db/Sprint2EntitiesAndRepositoriesIntegrationTest.java
+D	backend/src/test/java/com/venuenexus/identity/api/AuthControllerTest.java
+D	backend/src/test/java/com/venuenexus/identity/service/AppUserTokenValidatorTest.java
+D	backend/src/test/java/com/venuenexus/identity/service/AuthServiceTest.java
+D	backend/src/test/java/com/venuenexus/identity/service/AuthenticationLookupServiceTest.java
+D	backend/src/test/java/com/venuenexus/identity/service/LoginAttemptServiceTest.java
+D	backend/src/test/java/com/venuenexus/identity/service/LogoutServiceTest.java
+D	backend/src/test/java/com/venuenexus/identity/service/RefreshTokenServiceTest.java
+D	backend/src/test/java/com/venuenexus/identity/service/StaffUserManagementServiceTest.java
+A	backend/src/test/java/com/venuenexus/order/service/OrderCutoffPolicyTest.java
+A	backend/src/test/java/com/venuenexus/order/service/SessionBillServiceTest.java
+D	backend/src/test/java/com/venuenexus/resource/it/ResourcePostgresIntegrationTest.java
+D	backend/src/test/java/com/venuenexus/resource/qr/MatrixQrImagesTest.java
+D	backend/src/test/java/com/venuenexus/resource/qr/QrTokenServiceTest.java
+D	backend/src/test/java/com/venuenexus/resource/qr/ZxingQrRendererTest.java
+D	backend/src/test/java/com/venuenexus/resource/service/QrServiceTest.java
+D	backend/src/test/java/com/venuenexus/resource/service/ResourceServiceTest.java
+D	backend/src/test/java/com/venuenexus/resource/web/ResourceControllerTest.java
+D	backend/src/test/java/com/venuenexus/security/LogHygieneTest.java
+D	backend/src/test/java/com/venuenexus/security/SecurityConfigTest.java
+D	backend/src/test/java/com/venuenexus/security/authz/ScopeEnforcerTest.java
+D	backend/src/test/java/com/venuenexus/security/authz/TestGuardedController.java
+D	backend/src/test/java/com/venuenexus/security/authz/TestRecord.java
+D	backend/src/test/java/com/venuenexus/security/context/PublicSecurityContractsTest.java
+D	backend/src/test/java/com/venuenexus/security/denylist/RedisTokenDenylistTest.java
+D	backend/src/test/java/com/venuenexus/security/filter/StaffJwtFilterTest.java
+D	backend/src/test/java/com/venuenexus/security/jwt/StaffJwtServiceTest.java
+D	backend/src/test/java/com/venuenexus/security/metrics/AuthMetricsServiceTest.java
+A	backend/src/test/java/com/venuenexus/support/AbstractPostgresIntegrationTest.java
+D	backend/src/test/java/com/venuenexus/venue/service/DepartmentManagementServiceTest.java
+D	backend/src/test/java/com/venuenexus/venue/service/LocationManagementServiceTest.java
+D	backend/src/test/java/com/venuenexus/venue/service/OrganisationManagementServiceTest.java
+D	backend/src/test/java/com/venuenexus/venue/service/SpaceManagementServiceTest.java
+D	backend/src/test/java/com/venuenexus/venue/service/TenantManagementServiceTest.java
+D	backend/src/test/resources/application-test.yml
+M	backend/src/test/resources/application.yml
+D	backend/src/test/resources/archunit.properties
+D	backend/src/test/resources/schema-audit-test-fixture.sql
+
+=== staged/index snapshot to saved worktree (unstaged delta) ===
+M	backend/pom.xml
+A	backend/src/main/java/com/venuenexus/audit/adapter/AuditStoreConfig.java
+A	backend/src/main/java/com/venuenexus/audit/adapter/InMemoryAuditLogStore.java
+A	backend/src/main/java/com/venuenexus/audit/adapter/JdbcAuditLogStore.java
+A	backend/src/main/java/com/venuenexus/audit/model/AuditEvent.java
+A	backend/src/main/java/com/venuenexus/audit/model/AuditEventType.java
+A	backend/src/main/java/com/venuenexus/audit/model/AuditRecord.java
+A	backend/src/main/java/com/venuenexus/audit/package-info.java
+A	backend/src/main/java/com/venuenexus/audit/port/AuditLogStore.java
+A	backend/src/main/java/com/venuenexus/audit/service/AuditDetailsSanitizer.java
+A	backend/src/main/java/com/venuenexus/audit/service/AuditLogService.java
+
+=== saved untracked paths ===
+backend/src/main/java/com/venuenexus/audit/adapter/AuditStoreConfig.java
+backend/src/main/java/com/venuenexus/audit/adapter/InMemoryAuditLogStore.java
+backend/src/main/java/com/venuenexus/audit/adapter/JdbcAuditLogStore.java
+backend/src/main/java/com/venuenexus/audit/model/AuditEvent.java
+backend/src/main/java/com/venuenexus/audit/model/AuditEventType.java
+backend/src/main/java/com/venuenexus/audit/model/AuditRecord.java
+backend/src/main/java/com/venuenexus/audit/package-info.java
+backend/src/main/java/com/venuenexus/audit/port/AuditLogStore.java
+backend/src/main/java/com/venuenexus/audit/service/AuditDetailsSanitizer.java
+backend/src/main/java/com/venuenexus/audit/service/AuditLogService.java
+
+=== separately integrated source file inventory (rg --files) ===
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\pom.xml
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\INTEGRATION_REPORT.md
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\README.md
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\test\resources\application.yml
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\test\java\com\venuenexus\support\AbstractPostgresIntegrationTest.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\test\java\com\venuenexus\common\security\SensitiveDataSecurityUnitTest.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\test\java\com\venuenexus\db\Sprint2EntitiesAndRepositoriesIntegrationTest.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\test\java\com\venuenexus\db\FlywayMigrationIntegrationTest.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\test\java\com\venuenexus\db\DatabaseConstraintsIntegrationTest.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\resources\application-local.yml
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\test\java\com\venuenexus\order\service\SessionBillServiceTest.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\test\java\com\venuenexus\order\service\OrderCutoffPolicyTest.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\resources\application.yml
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\resources\db\seed\demo-catalogue-seed.sql
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\resources\db\seed\demo-catalogue-seed.json
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\resources\db\migration\V4__platform_foundation.sql
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\resources\db\migration\V3__resource_and_qr.sql
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\resources\db\migration\V2__staff_identity.sql
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\resources\db\migration\V1__tenant_and_venue_hierarchy.sql
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\resources\db\migration\V010__customer_order_and_order_item.sql
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\resources\db\migration\V009__server_side_cart.sql
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\resources\db\migration\V008__menu_item.sql
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\resources\db\migration\V007__customer_session.sql
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\resources\db\migration\V006__otp_challenge.sql
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\resources\db\migration\V005__qr_credential.sql
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\resources\db\migration\README.md
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\test\java\com\venuenexus\catalogue\seed\DemoCatalogueSeedIntegrationTest.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\test\java\com\venuenexus\architecture\ArchitectureBoundaryTest.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\VenueNexusApplication.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\service\VenueService.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\repository\TenantRepository.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\repository\SpaceRepository.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\repository\OrganisationRepository.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\repository\LocationRepository.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\repository\LocationQueryRepository.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\repository\DepartmentRepository.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\package-info.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\config\package-info.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\entity\Tenant.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\config\DatabaseConfig.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\entity\Space.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\config\CryptoConfig.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\entity\Organisation.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\entity\Location.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\entity\Department.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\controller\StaffVenueController.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\port\SessionBillPort.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\port\CartPort.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\platform\repository\OutboxEventRepository.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\platform\repository\IdempotencyRecordRepository.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\platform\repository\AuditLogRepository.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\platform\package-info.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\session\service\SessionServiceImpl.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\session\service\CustomerSessionView.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\session\service\ActiveSessionValidator.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\resource\service\ResourceService.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\session\entity\SessionState.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\session\entity\SessionEndReason.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\session\entity\CustomerSession.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\common\util\PaginationUtils.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\common\util\MoneyUtils.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\platform\entity\OutboxEvent.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\platform\entity\IdempotencyRecord.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\platform\entity\AuditLog.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\dto\VenueResponse.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\dto\UpdateVenueRequest.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\dto\SpaceResponse.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\dto\OrganisationResponse.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\dto\DepartmentResponse.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\dto\CreateVenueRequest.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\dto\CreateSpaceRequest.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\dto\CreateOrganisationRequest.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\venue\dto\CreateDepartmentRequest.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\session\repository\CustomerSessionRepository.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\session\package-info.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\resource\repository\ResourceRepository.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\resource\repository\ResourceQueryRepository.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\resource\repository\ResourceQrRepository.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\resource\repository\QrCredentialRepository.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\resource\package-info.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\session\controller\StaffSessionController.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\session\controller\CustomerSessionController.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\cart\service\CartService.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\otp\repository\OtpChallengeRepository.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\otp\package-info.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\common\security\SensitiveDataCryptoService.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\common\security\CryptoProperties.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\common\security\AesGcmSensitiveDataCryptoService.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\session\api\StaffActor.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\session\api\SessionView.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\session\api\SessionService.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\session\api\RejectReason.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\session\api\PendingSession.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\session\api\CreatePendingCommand.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\resource\entity\ResourceStatus.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\resource\entity\ResourceQr.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\resource\entity\Resource.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\resource\entity\QrCredentialStatus.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\resource\entity\QrCredential.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\common\entity\BaseAuditableEntity.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\resource\controller\StaffResourceController.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\cart\package-info.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\otp\entity\OtpChallengeStatus.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\otp\entity\OtpChallenge.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\common\repository\TenantScopedRepository.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\common\package-info.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\cart\dto\CartResponse.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\cart\dto\CartItemRequest.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\cart\entity\ServerSideCart.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\cart\entity\CartItem.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\common\dto\PagedResponse.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\common\exception\UnauthorizedException.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\common\exception\ResourceNotFoundException.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\common\exception\GlobalExceptionHandler.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\common\exception\ForbiddenException.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\common\exception\DomainException.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\common\exception\ConflictException.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\common\exception\BusinessRuleException.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\common\exception\ApiErrorResponse.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\cart\repository\ServerSideCartRepository.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\cart\repository\CartItemRepository.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\resource\dto\UpdateResourceStatusRequest.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\resource\dto\UpdateResourceRequest.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\resource\dto\ResourceResponse.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\resource\dto\CreateResourceRequest.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\cart\controller\CustomerCartController.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\catalogue\service\CatalogueService.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\order\service\SessionBillService.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\order\service\OrderService.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\order\service\OrderCutoffPolicy.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\order\controller\CustomerOrderController.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\catalogue\entity\MenuItem.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\identity\repository\RefreshTokenRepository.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\identity\repository\AppUserRepository.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\identity\package-info.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\order\package-info.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\catalogue\seed\DemoCatalogueSeedService.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\catalogue\seed\DemoCatalogueSeedRunner.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\order\dto\PlaceOrderResponse.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\catalogue\package-info.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\order\repository\OrderItemRepository.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\order\repository\CustomerOrderRepository.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\catalogue\dto\MenuItemResponse.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\catalogue\dto\MenuItemRequest.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\identity\entity\RefreshToken.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\identity\entity\AppUser.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\common\context\RequestContextResolver.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\common\context\HeaderRequestContextResolver.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\common\context\AuthContext.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\catalogue\controller\StaffCatalogueController.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\catalogue\controller\CustomerMenuController.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\order\entity\OrderStatus.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\order\entity\OrderItem.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\order\entity\CustomerOrder.java
+C:\Users\rtash\OneDrive\Desktop\VENUE-NEXUS-PHASE4\VENUE-NEXUS-source\VENUE-NEXUS-INTEGRATED\src\main\java\com\venuenexus\catalogue\repository\MenuItemRepository.java

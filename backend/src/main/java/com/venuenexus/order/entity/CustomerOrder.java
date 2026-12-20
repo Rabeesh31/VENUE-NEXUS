@@ -19,6 +19,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import jakarta.persistence.UniqueConstraint;
+import jakarta.persistence.Version;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -107,6 +108,19 @@ public class CustomerOrder extends BaseAuditableEntity {
     @Column(name = "placed_at", nullable = false)
     private OffsetDateTime placedAt;
 
+    @Column(name = "status_changed_at", nullable = false)
+    private OffsetDateTime statusChangedAt;
+
+    @Column(name = "cancel_reason", length = 200)
+    private String cancelReason;
+
+    @Column(name = "rejected_reason", length = 200)
+    private String rejectedReason;
+
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
+
     @Builder.Default
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItem> items = new ArrayList<>();
@@ -114,8 +128,12 @@ public class CustomerOrder extends BaseAuditableEntity {
     @PrePersist
     protected void ensurePlacedDefaults() {
         super.onCreate();
+        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         if (this.placedAt == null) {
-            this.placedAt = OffsetDateTime.now(ZoneOffset.UTC);
+            this.placedAt = now;
+        }
+        if (this.statusChangedAt == null) {
+            this.statusChangedAt = this.placedAt;
         }
         if (this.status == null) {
             this.status = OrderStatus.PLACED;

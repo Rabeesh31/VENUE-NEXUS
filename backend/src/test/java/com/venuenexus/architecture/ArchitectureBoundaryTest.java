@@ -5,6 +5,7 @@ import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 import com.venuenexus.common.repository.TenantScopedRepository;
+import com.venuenexus.payment.repository.WebhookEventRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.bind.annotation.RestController;
@@ -35,7 +36,17 @@ public class ArchitectureBoundaryTest {
                             "com.venuenexus.session..",
                             "com.venuenexus.catalogue..",
                             "com.venuenexus.cart..",
-                            "com.venuenexus.order.."
+                            "com.venuenexus.order..",
+                            "com.venuenexus.ticket..",
+                            "com.venuenexus.payment..",
+                            "com.venuenexus.refund..",
+                            "com.venuenexus.receipt..",
+                            "com.venuenexus.ops..",
+                            "com.venuenexus.notification..",
+                            "com.venuenexus.settings..",
+                            "com.venuenexus.ai..",
+                            "com.venuenexus.stock..",
+                            "com.venuenexus.dev.."
                     );
 
     @ArchTest
@@ -44,14 +55,24 @@ public class ArchitectureBoundaryTest {
                     .should().beFreeOfCycles();
 
     @ArchTest
-    static final ArchRule sprint2_tenant_repositories_must_extend_tenant_scoped_repository =
+    static final ArchRule sprint2_and_sprint3_tenant_repositories_must_extend_tenant_scoped_repository =
             classes().that().resideInAnyPackage(
                             "com.venuenexus.otp.repository..",
                             "com.venuenexus.session.repository..",
                             "com.venuenexus.catalogue.repository..",
                             "com.venuenexus.cart.repository..",
-                            "com.venuenexus.order.repository.."
+                            "com.venuenexus.order.repository..",
+                            "com.venuenexus.ticket.repository..",
+                            "com.venuenexus.payment.repository..",
+                            "com.venuenexus.refund.repository..",
+                            "com.venuenexus.receipt.repository..",
+                            "com.venuenexus.ops.repository..",
+                            "com.venuenexus.notification.repository..",
+                            "com.venuenexus.settings.repository..",
+                            "com.venuenexus.ai.repository..",
+                            "com.venuenexus.stock.repository.."
                     )
                     .and().areInterfaces()
+                    .and().doNotHaveFullyQualifiedName(WebhookEventRepository.class.getName())
                     .should().beAssignableTo(TenantScopedRepository.class);
 }

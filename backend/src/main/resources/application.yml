@@ -56,3 +56,4 @@ nexus:
     mobile-encryption-key: ${MOBILE_ENC_KEY:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
   seed:
     demo-catalogue-enabled: ${DEMO_CATALOGUE_SEED_ENABLED:false}
+    demo-sprint3-enabled: ${DEMO_SPRINT3_SEED_ENABLED:false}

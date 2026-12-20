@@ -71,6 +71,7 @@ class DatabaseConstraintsIntegrationTest extends AbstractPostgresIntegrationTest
     private UUID venueA2;
     private UUID venueB;
     private UUID resourceA;
+    private UUID resourceA2;
     private UUID resourceB;
     private UUID menuItemA;
 
@@ -107,10 +108,14 @@ class DatabaseConstraintsIntegrationTest extends AbstractPostgresIntegrationTest
         Resource resA = resourceRepository.save(Resource.builder()
                 .tenantId(tenantA).locationId(venueA).resourceCode("T1").displayName("Table 1")
                 .resourceType("TABLE").status("AVAILABLE").activationPolicy("STAFF_CONFIRM").capabilities("{}").build());
+        Resource resA2 = resourceRepository.save(Resource.builder()
+                .tenantId(tenantA).locationId(venueA2).resourceCode("T1").displayName("Table 1")
+                .resourceType("TABLE").status("AVAILABLE").activationPolicy("STAFF_CONFIRM").capabilities("{}").build());
         Resource resB = resourceRepository.save(Resource.builder()
                 .tenantId(tenantB).locationId(venueB).resourceCode("T1").displayName("Table 1")
                 .resourceType("TABLE").status("AVAILABLE").activationPolicy("STAFF_CONFIRM").capabilities("{}").build());
         resourceA = resA.getId();
+        resourceA2 = resA2.getId();
         resourceB = resB.getId();
 
         MenuItem itemA = menuItemRepository.save(MenuItem.builder()
@@ -200,7 +205,7 @@ class DatabaseConstraintsIntegrationTest extends AbstractPostgresIntegrationTest
 
         // Same mobile at Venue A2 IS allowed
         CustomerSession otherVenueSession = customerSessionRepository.save(CustomerSession.builder()
-                .tenantId(tenantA).venueId(venueA2).resourceId(resourceA)
+                .tenantId(tenantA).venueId(venueA2).resourceId(resourceA2)
                 .mobileHash(mobileHash).mobileEnc(cryptoService.encryptMobile(mobile))
                 .state(SessionState.ACTIVE).activatedAt(now).lastActivityAt(now).expiresAt(now.plusHours(6)).build());
         assertThat(otherVenueSession.getId()).isNotNull();

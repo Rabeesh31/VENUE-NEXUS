@@ -1,0 +1,58 @@
+{
+  "tenants": [
+    {
+      "tenantName": "Café Aroma Hospitality",
+      "organisationName": "Café Aroma Group",
+      "venueName": "Café Aroma — Indiranagar",
+      "departments": [
+        { "name": "KITCHEN", "departmentType": "KITCHEN" },
+        { "name": "BAR", "departmentType": "BEVERAGE_BAR" },
+        { "name": "DESSERTS", "departmentType": "PASTRY" }
+      ],
+      "staffAssignments": [
+        { "email": "kitchen.staff@cafearoma.demo", "displayName": "Café Aroma Kitchen Staff", "role": "STAFF", "departments": ["KITCHEN"] },
+        { "email": "bar.staff@cafearoma.demo", "displayName": "Café Aroma Bar Staff", "role": "STAFF", "departments": ["BAR"] },
+        { "email": "desserts.staff@cafearoma.demo", "displayName": "Café Aroma Dessert Staff", "role": "STAFF", "departments": ["DESSERTS"] }
+      ],
+      "locationSetting": {
+        "paymentMode": "PAY_ANY_TIME",
+        "offlineSettlementEnabled": false,
+        "autoLogoutTrigger": "TRANSACTION_COMPLETE",
+        "refundWindowDays": 7,
+        "orderCutoffRule": "UNTIL_ACCEPTED"
+      },
+      "featureFlags": [
+        { "flag": "ai.routing", "enabled": false },
+        { "flag": "ai.recommendations", "enabled": false },
+        { "flag": "ai.chat", "enabled": false }
+      ]
+    },
+    {
+      "tenantName": "Spice Courtyard Kitchens",
+      "organisationName": "Spice Courtyard Group",
+      "venueName": "Spice Courtyard — Jubilee Hills",
+      "departments": [
+        { "name": "KITCHEN", "departmentType": "KITCHEN" },
+        { "name": "BAR", "departmentType": "BEVERAGE_BAR" },
+        { "name": "DESSERTS", "departmentType": "PASTRY" }
+      ],
+      "staffAssignments": [
+        { "email": "kitchen.staff@spicecourtyard.demo", "displayName": "Spice Courtyard Kitchen Staff", "role": "STAFF", "departments": ["KITCHEN"] },
+        { "email": "bar.staff@spicecourtyard.demo", "displayName": "Spice Courtyard Bar Staff", "role": "STAFF", "departments": ["BAR"] },
+        { "email": "desserts.staff@spicecourtyard.demo", "displayName": "Spice Courtyard Dessert Staff", "role": "STAFF", "departments": ["DESSERTS"] }
+      ],
+      "locationSetting": {
+        "paymentMode": "PAY_ANY_TIME",
+        "offlineSettlementEnabled": false,
+        "autoLogoutTrigger": "TRANSACTION_COMPLETE",
+        "refundWindowDays": 7,
+        "orderCutoffRule": "UNTIL_ACCEPTED"
+      },
+      "featureFlags": [
+        { "flag": "ai.routing", "enabled": false },
+        { "flag": "ai.recommendations", "enabled": false },
+        { "flag": "ai.chat", "enabled": false }
+      ]
+    }
+  ]
+}

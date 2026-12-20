@@ -45,4 +45,18 @@ public interface CustomerOrderRepository extends TenantScopedRepository<Customer
         """)
     long sumNonCancelledTotalPaiseByTenantIdAndSessionId(@Param("tenantId") UUID tenantId,
                                                          @Param("sessionId") UUID sessionId);
+
+    @Query("""
+        SELECT COALESCE(SUM(o.totalPaise), 0) FROM CustomerOrder o
+        WHERE o.tenantId = :tenantId
+          AND o.sessionId = :sessionId
+          AND o.status NOT IN (
+              com.venuenexus.order.entity.OrderStatus.CANCELLED,
+              com.venuenexus.order.entity.OrderStatus.REJECTED
+          )
+        """)
+    long sumBillableTotalPaiseByTenantIdAndSessionId(@Param("tenantId") UUID tenantId,
+                                                     @Param("sessionId") UUID sessionId);
+
+    List<CustomerOrder> findByTenantIdAndSessionIdOrderByPlacedAtAsc(UUID tenantId, UUID sessionId);
 }

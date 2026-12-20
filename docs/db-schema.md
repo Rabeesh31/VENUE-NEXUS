@@ -1,21 +1,25 @@
-# VENUE NEXUS — Database Schema & Relational Contracts (Sprint 1 & Sprint 2)
+# VENUE NEXUS — Database Schema & Relational Contracts (Sprint 1–3)
 
-Document Version: 2.0  
-Date: 7 December 2026  
-Status: Sprint 2 Phase 2 Baseline (Migrations V1–V4 + V005–V010)  
+Document Version: 3.0  
+Date: 16 December 2026  
+Status: Current repository schema summary (Migrations V1–V4 and V005–V019)  
 Target Database: PostgreSQL 16  
 Migration Tool: Flyway  
+
+The migration SQL is authoritative. This document summarizes the schema currently
+defined by migrations V1–V019; it does not imply that application workflows or APIs
+for every table are implemented.
 
 ---
 
 ## 1. Architecture & Multi-Tenancy Principles
 
 1. **Shared Database, Shared Schema Multi-Tenancy**:
-   - Every tenant-owned table contains `tenant_id UUID NOT NULL` (with the strict exception of `PLATFORM_ADMIN` users in `app_user` and platform-level `audit_log` entries).
-   - Foreign key relationships enforce tenant boundaries (`ON DELETE CASCADE` for child hierarchy records; `ON DELETE RESTRICT` where historical catalogue items are referenced by orders/carts).
+   - Tenant-owned business tables generally include `tenant_id`; `app_user` allows `NULL` only for `PLATFORM_ADMIN`. Global or dependent tables such as `refresh_token`, `resource_qr`, `webhook_event`, and `idempotency_record` do not carry their own `tenant_id`. `audit_log` and `outbox_event` have nullable tenant scope.
+   - Foreign keys enforce referenced-row existence and configured delete behavior. Most are single-column references; they do not by themselves enforce that a parent row's tenant matches the child's `tenant_id`.
 2. **Tenant Scoping at Repository Layer**:
-   - All tenant-owned Sprint 1 and Sprint 2 repositories extend `TenantScopedRepository<T, ID>`, which intentionally omits unscoped `findById(UUID)` and `findAll()`.
-   - Every lookup, search, and update method requires a server-side `tenantId` (from `TenantContext` / validated token or resolved `QrCredential`).
+   - `TenantScopedRepository<T, ID>` omits unscoped `findById` and `findAll` and requires `tenantId` for its built-in reads. Business repository methods must also include tenant criteria where applicable.
+   - Repository query scoping is not authentication or authorization: callers must obtain tenant scope from a trusted server-side identity/context. The current checkout does not contain the API/security layer that would enforce that boundary end to end.
 3. **Primary Keys & Timestamps**:
    - Primary keys use UUIDs (`gen_random_uuid()`).
    - All timestamps use `TIMESTAMPTZ` stored strictly in UTC (`spring.jpa.properties.hibernate.jdbc.time_zone: UTC`).
@@ -45,7 +49,13 @@ Tenant (V1)
            │    └── CustomerSession (Sprint 2 V007 - 1 active per mobile per venue)
            │         ├── ServerSideCart -> CartItem (Sprint 2 V009)
            │         └── CustomerOrder -> OrderItem (Sprint 2 V010 - immutable snapshots)
-           └── MenuItem (Sprint 2 V008)
+           ├── MenuItem (Sprint 2 V008)
+           ├── Order workflow, department tickets, and staff assignments (Sprint 3 V011)
+           ├── Payments and webhook idempotency (Sprint 3 V012)
+           ├── Refunds and receipts (Sprint 3 V013)
+           ├── Reconciliation and notifications (Sprint 3 V014)
+           ├── Location settings, feature flags, and AI suggestions (Sprint 3 V015)
+           └── Optional stock levels (Sprint 3 V016)
 ```
 
 > **Sprint 1 Venue Mapping Note:** Sprint 1 V1 defines the physical venue table as `location`. Sprint 2 tables (`otp_challenge`, `customer_session`, `menu_item`, `server_side_cart`, `customer_order`) use the TRD column name `venue_id` with an explicit foreign key `REFERENCES location(id)` to reuse the existing Sprint 1 hierarchy without duplication.
@@ -57,7 +67,7 @@ Tenant (V1)
 ### Flyway V1: Tenant and Venue Hierarchy (`V1__tenant_and_venue_hierarchy.sql`)
 - **`tenant`**: `id` (UUID PK), `name`, `status` (`ACTIVE`/`SUSPENDED`), `branding` (JSONB), `created_at`, `updated_at`. Index: `idx_tenant_status`.
 - **`organisation`**: `id`, `tenant_id` (FK -> `tenant`), `name`, `status`, timestamps. `UNIQUE (tenant_id, name)`.
-- **`location`**: `id`, `tenant_id` (FK -> `tenant`), `organisation_id` (FK -> `organisation`), `name`, `timezone`, `currency`, `config` (JSONB), timestamps. `UNIQUE (tenant_id, organisation_id, name)`.
+- **`location`**: `id`, `tenant_id` (FK -> `tenant`), `organisation_id` (FK -> `organisation`), `name`, `timezone`, `currency`, `config` (JSONB), timestamps. `UNIQUE (tenant_id, organisation_id, name)`. Nullable `location_code` is added later by V017.
 - **`space`**: `id`, `tenant_id`, `location_id`, `parent_space_id` (self-FK), `space_type` (`BUILDING`, `FLOOR`, `ZONE`), `name`, timestamps. `UNIQUE (location_id, parent_space_id, name)`.
 - **`department`**: `id`, `tenant_id`, `location_id`, `name`, `department_type`, timestamps. `UNIQUE (tenant_id, location_id, name)`.
 
@@ -229,7 +239,7 @@ Venue-scoped menu catalogue items with category, department, minor-unit price, a
 - `venue_id` `UUID NOT NULL REFERENCES location(id) ON DELETE CASCADE`
 - `session_id` `UUID NOT NULL REFERENCES customer_session(id) ON DELETE CASCADE`
 - `order_number` `VARCHAR(32)`
-- `status` `VARCHAR(24) NOT NULL DEFAULT 'PLACED' CHECK (status IN ('PLACED', 'ACCEPTED', 'IN_PREPARATION', 'READY', 'SERVED', 'COMPLETED', 'CANCELLED'))`
+- `status` `VARCHAR(24) NOT NULL DEFAULT 'PLACED' CHECK (status IN ('PLACED', 'ACCEPTED', 'IN_PREPARATION', 'READY', 'SERVED', 'COMPLETED', 'CANCELLED'))` — original Sprint 2 constraint; V018 normalizes existing legacy values and enforces the Sprint 3 set.
 - `total_paise` `BIGINT NOT NULL CHECK (total_paise >= 0)`
 - `currency` `VARCHAR(3) NOT NULL DEFAULT 'INR'`
 - `idempotency_key` `VARCHAR(64) NOT NULL`
@@ -254,7 +264,135 @@ Venue-scoped menu catalogue items with category, department, minor-unit price, a
 
 ---
 
-## 5. Catalogue Seed Data (`db/seed/demo-catalogue-seed.json`)
+## 5. Sprint 3 Migrations (V011–V019)
+
+### Flyway V011: Order Workflow and Tickets (`V011__order_workflow_and_tickets.sql`)
+
+- Extends `customer_order` with `status_changed_at`, cancellation/rejection reasons,
+  and a `version` column for optimistic locking. The status check allows
+  `PLACED`, `ACCEPTED`, `PREPARING`, `READY`, `SERVED`,
+  `COMPLETED`, `REJECTED`, and `CANCELLED`.
+- `order_status_history` stores tenant-scoped status transitions with an
+  `actor_type` check (`CUSTOMER`, `STAFF`, `SYSTEM`) and an index on
+  `(tenant_id, order_id, created_at)` (`idx_osh_order`).
+- `department_ticket` stores department work per order, has a version column,
+  a status check, and `uq_department_ticket_order_dept` on `(order_id, department)`.
+  Queue and order lookups use `idx_ticket_queue` and `idx_ticket_order`.
+- `ticket_item` links tickets to order items and uniquely constrains
+  `(ticket_id, order_item_id)`; indexes are `idx_ticket_item_ticket` and
+  `idx_ticket_item_tenant_ticket`.
+- `staff_department` assigns users to departments with primary key
+  `(tenant_id, user_id, department)` and index `idx_staff_department_tenant_dept`.
+
+### Flyway V012: Payment and Webhook (`V012__payment_and_webhook.sql`)
+
+- `payment` is tenant-, venue-, and session-scoped. It checks provider, status,
+  method, positive `amount_paise`, nonnegative `refunded_paise`, and
+  `refunded_paise <= amount_paise`; it has a version column.
+- Payment idempotency uses `uq_payment_session_idempotency` on
+  `(session_id, idempotency_key)` and `uq_payment_provider_payment_id` on
+  `(provider, provider_payment_id)`. Partial unique index
+  `uq_open_payment_per_session` permits only one `CREATED`/`PROCESSING` payment
+  per session. Query indexes are `idx_payment_venue`,
+  `idx_payment_tenant_session`, and `idx_payment_status_needs_review`.
+- `payment_order_link` allocates positive payment amounts to orders, with
+  `(payment_id, order_id)` as its primary key and index
+  `idx_payment_order_link_tenant_order`.
+- `webhook_event` checks provider and outcome values and has
+  `uq_webhook_provider_event_id` on `(provider, provider_event_id)` and
+  `idx_webhook_event_received_at`.
+
+### Flyway V013: Refunds and Receipts (`V013__refund_and_receipt.sql`)
+
+- `refund` is tenant- and venue-scoped, references a payment with delete
+  restriction, checks positive amounts and supported statuses, prevents
+  self-approval with `chk_refund_no_self_approval`, and has a version column.
+  `uq_refund_idempotency_key` makes the idempotency key unique; queue and
+  payment lookups use `idx_refund_queue` and `idx_refund_payment`.
+- `receipt_counter` uses `(tenant_id, venue_id, day)` as its primary key and
+  checks that `last_seq` is nonnegative.
+- `receipt` stores receipt metadata and an object key, checks receipt kind against
+  its required payment/refund reference, and uniquely constrains `receipt_no`.
+  Tenant/session/payment lookups use `idx_receipt_tenant_session` and
+  `idx_receipt_tenant_payment`.
+
+### Flyway V014: Reconciliation and Notifications (`V014__reconciliation_and_notifications.sql`)
+
+- `reconciliation_run` checks status and nonnegative counts, and enforces one
+  run per tenant/date with `uq_reconciliation_tenant_date`; runs are indexed by
+  `idx_reconciliation_tenant_started`.
+- `notification` checks the supported notification kinds and uniquely constrains
+  `source_event_id` with `uq_notification_source_event_id`; feeds use
+  `idx_notification_tenant_venue_created`.
+- `notification_read` has primary key `(notification_id, user_id)` and
+  tenant/user lookup index `idx_notification_read_tenant_user`.
+
+### Flyway V015: Settings, Feature Flags, and AI Log (`V015__settings_feature_flags_and_ai_log.sql`)
+
+- `location_setting` is keyed by `(tenant_id, location_id)` and checks supported
+  payment modes, auto-logout triggers, order cutoff rules, and a refund window
+  from 0 through 90 days.
+- `feature_flag` is keyed by `(tenant_id, location_id, flag)`; flags are limited
+  to `ai.routing`, `ai.recommendations`, and `ai.chat`, and default to disabled.
+- `ai_suggestion` stores tenant/venue-scoped advisory suggestion JSON, checks
+  feature values, and indexes tenant, venue, feature, subject, and creation time.
+  The index is named `idx_ai_suggestion_tenant_venue_subject`.
+
+### Flyway V016: Stock Level (`V016__stock_level.sql`)
+
+- `stock_level` is keyed by `(tenant_id, menu_item_id)`, references a menu item,
+  and checks that `quantity >= 0`. Per the migration comment, no row represents
+  unlimited stock.
+
+### Flyway V017: Location Code (`V017__location_code.sql`)
+
+- Adds nullable `location.location_code` as a forward-only schema follow-up.
+- Existing locations remain valid with a `NULL` code. No uniqueness, format, or
+  generation rule is introduced because none is defined in the available requirements.
+
+### Flyway V018: Sprint 3 Data Integrity (`V018__sprint3_data_integrity.sql`)
+
+- Maps legacy `customer_order.status` and `order_status_history` values from
+  `IN_PREPARATION` to the TRD state `PREPARING`, then enforces the exact Sprint 3
+  order-status set. V011 and earlier migrations remain unchanged.
+- Adds composite candidate keys and tenant/location-scoped foreign keys for
+  venue, session, resource, order, ticket, payment, refund, receipt, notification,
+  settings, AI-suggestion, and stock relationships.
+- Uses preflight checks and triggers for optional hierarchy references or
+  cross-row relations that cannot be represented by the existing columns without
+  changing delete semantics or adding redundant columns. A migration failure
+  preserves all rows; operators must inspect and resolve reported mismatches
+  before retrying. The migration does not silently delete or reassign records.
+- Before applying V018/V019 to an existing environment, run the read-only
+  [`db-sprint3-integrity-preflight.sql`](./db-sprint3-integrity-preflight.sql)
+  query against that database.
+  Investigate every relationship mismatch before deployment; legacy
+  `IN_PREPARATION` rows are reported as expected normalization candidates.
+  Back up the database and use the normal deployment procedure to apply Flyway.
+  The preflight query never modifies data.
+
+### Flyway V019: Nested Space Scope (`V019__space_hierarchy_scope.sql`)
+
+- Replaces the single-column `space.parent_space_id` foreign key with a
+  composite foreign key to `(tenant_id, location_id, id)`. The preflight aborts
+  on existing cross-tenant/location parent links; the composite constraint
+  enforces scope atomically and preserves cascading deletes.
+- V019 is forward-only and leaves V018 unchanged.
+
+### Sprint 3 operational seed and database verification
+
+- `DemoSprint3SeedRunner` runs under `local`/`dev` only when
+  `nexus.seed.demo-sprint3-enabled=true`. `application-local.yml` derives that
+  setting from `DEMO_SPRINT3_SEED_ENABLED` (default `true` locally); the base
+  application configuration defaults it to `false`.
+- From the repository root, run the seed through application startup:
+  `$env:DEMO_SPRINT3_SEED_ENABLED = "true"` then
+  `mvn -f .\backend\pom.xml spring-boot:run "-Dspring-boot.run.profiles=local"`.
+- Flyway migration, incremental-upgrade, entity/repository, constraint and seed
+  integration tests can be run with:
+  `mvn -f .\backend\pom.xml "-Dtest=FlywayMigrationIntegrationTest,Sprint3EntitiesRepositoriesAndSeedIntegrationTest,Sprint3ConstraintsAndOptimisticLockingIntegrationTest" test`.
+
+## 6. Catalogue Seed Data (`db/seed/demo-catalogue-seed.json`)
 
 - Contains **2 demo tenants**, **24 realistic menu items each** (48 items total):
   1. `Café Aroma Hospitality` (`Café Aroma — Indiranagar`, INR)

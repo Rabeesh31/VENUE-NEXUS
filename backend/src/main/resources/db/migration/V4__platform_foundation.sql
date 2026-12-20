@@ -1,7 +1,17 @@
 -- ============================================================================
 -- Flyway Migration V4: Platform Foundations
--- Tables: audit_log, idempotency_record, outbox_event
+-- Tables: audit_chain, audit_log, idempotency_record, outbox_event
 -- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- 0. Table: audit_chain
+-- Description: Per-tenant sequence counter and row-locking chain coordinator.
+-- ----------------------------------------------------------------------------
+CREATE TABLE audit_chain (
+    chain_key UUID PRIMARY KEY,
+    last_sequence BIGINT NOT NULL DEFAULT 0,
+    last_hash TEXT NOT NULL
+);
 
 -- ----------------------------------------------------------------------------
 -- 1. Table: audit_log
@@ -11,22 +21,23 @@ CREATE TABLE audit_log (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID REFERENCES tenant(id) ON DELETE SET NULL,
     user_id UUID REFERENCES app_user(id) ON DELETE SET NULL,
-    tenant_sequence BIGINT NOT NULL,
+    sequence BIGINT NOT NULL,
     event_type VARCHAR(100) NOT NULL,
     outcome VARCHAR(50) NOT NULL CHECK (outcome IN ('SUCCESS', 'FAILURE', 'DENIED')),
     trace_id VARCHAR(64) NOT NULL,
-    ip_address_hash VARCHAR(64),
-    event_detail JSONB NOT NULL,
-    previous_row_hash VARCHAR(64),
-    current_row_hash VARCHAR(64) NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT uq_audit_tenant_sequence UNIQUE (tenant_id, tenant_sequence)
+    ip_hash VARCHAR(64),
+    details JSONB NOT NULL DEFAULT '{}'::jsonb,
+    occurred_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    prev_hash VARCHAR(64) NOT NULL,
+    hash VARCHAR(64) NOT NULL,
+    CONSTRAINT uq_audit_tenant_sequence UNIQUE (tenant_id, sequence)
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_audit_platform_sequence ON audit_log (sequence) WHERE tenant_id IS NULL;
 CREATE INDEX idx_audit_log_tenant_id ON audit_log(tenant_id);
 CREATE INDEX idx_audit_log_event_type ON audit_log(event_type);
 CREATE INDEX idx_audit_log_trace_id ON audit_log(trace_id);
-CREATE INDEX idx_audit_log_created_at ON audit_log(created_at);
+CREATE INDEX idx_audit_log_occurred_at ON audit_log(occurred_at);
 
 -- ----------------------------------------------------------------------------
 -- 2. Table: idempotency_record

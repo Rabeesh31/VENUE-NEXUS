@@ -37,7 +37,7 @@ import java.util.UUID;
 @Table(
     name = "audit_log",
     uniqueConstraints = {
-        @UniqueConstraint(name = "uq_audit_tenant_sequence", columnNames = {"tenant_id", "tenant_sequence"})
+        @UniqueConstraint(name = "uq_audit_tenant_sequence", columnNames = {"tenant_id", "sequence"})
     }
 )
 public class AuditLog {
@@ -61,8 +61,8 @@ public class AuditLog {
     @JoinColumn(name = "user_id", insertable = false, updatable = false)
     private AppUser user;
 
-    @Column(name = "tenant_sequence", nullable = false)
-    private Long tenantSequence;
+    @Column(name = "sequence", nullable = false)
+    private Long sequence;
 
     @Column(name = "event_type", nullable = false)
     private String eventType;
@@ -73,26 +73,38 @@ public class AuditLog {
     @Column(name = "trace_id", nullable = false, length = 64)
     private String traceId;
 
-    @Column(name = "ip_address_hash", length = 64)
-    private String ipAddressHash;
+    @Column(name = "ip_hash", length = 64)
+    private String ipHash;
 
     @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "event_detail", nullable = false)
-    private String eventDetail;
+    @Column(name = "details", nullable = false)
+    private String details;
 
-    @Column(name = "previous_row_hash", length = 64)
-    private String previousRowHash;
+    @Column(name = "prev_hash", length = 64)
+    private String prevHash;
 
-    @Column(name = "current_row_hash", nullable = false, length = 64)
-    private String currentRowHash;
+    @Column(name = "hash", nullable = false, length = 64)
+    private String hash;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private OffsetDateTime createdAt;
+    @Column(name = "occurred_at", nullable = false, updatable = false)
+    private OffsetDateTime occurredAt;
 
     @PrePersist
     protected void onCreate() {
-        if (this.createdAt == null) {
-            this.createdAt = OffsetDateTime.now(ZoneOffset.UTC);
+        if (this.occurredAt == null) {
+            this.occurredAt = OffsetDateTime.now(ZoneOffset.UTC);
         }
     }
+
+    // Aliases for compatibility
+    public Long getTenantSequence() { return sequence; }
+    public void setTenantSequence(Long tenantSequence) { this.sequence = tenantSequence; }
+    public String getEventDetail() { return details; }
+    public void setEventDetail(String eventDetail) { this.details = eventDetail; }
+    public String getPreviousRowHash() { return prevHash; }
+    public void setPreviousRowHash(String previousRowHash) { this.prevHash = previousRowHash; }
+    public String getCurrentRowHash() { return hash; }
+    public void setCurrentRowHash(String currentRowHash) { this.hash = currentRowHash; }
+    public OffsetDateTime getCreatedAt() { return occurredAt; }
+    public void setCreatedAt(OffsetDateTime createdAt) { this.occurredAt = createdAt; }
 }

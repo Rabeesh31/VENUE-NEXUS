@@ -20,3 +20,8 @@ logging:
     com.venuenexus: DEBUG
     org.springframework.web: INFO
     org.springframework.security: DEBUG
+
+nexus:
+  seed:
+    demo-catalogue-enabled: ${DEMO_CATALOGUE_SEED_ENABLED:true}
+    demo-sprint3-enabled: ${DEMO_SPRINT3_SEED_ENABLED:true}

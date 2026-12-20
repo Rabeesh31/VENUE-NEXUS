@@ -3,7 +3,7 @@
 **Multi-tenant, physical-to-digital operations platform.**
 Guests scan a QR code at a table or room, verify with an OTP, browse the venue's catalogue, place an order, pay and leave. Staff run the venue from a role-based dashboard.
 
-> **Project status:** Planning complete (Sprints 1–4 documented). Implementation follows the sprint plan in [`docs/sprints`](docs/sprints). Commands and structure below describe the planned setup and may change as the code lands.
+> **Project status:** This checkout contains a backend persistence foundation through Flyway V019, corresponding entity/repository code, seed utilities, and tests. The feature list and sprint roadmap below describe the intended platform, not a verified end-to-end implementation. The referenced Sprint 1–4 specification documents are not present in this checkout.
 
 ---
 
@@ -159,41 +159,73 @@ cp .env.example .env        # then fill in local values
 # 3. Start PostgreSQL, Redis and MinIO
 docker compose up -d
 
-# 4. Start the backend (Flyway migrations run on startup)
+# 4. Create the local PostgreSQL database (if not created by Compose)
+psql -U postgres -c "CREATE DATABASE venue_nexus;"
+
+# 5. Start the backend (Flyway migrations V1-V4 and V005-V019 run on startup)
 cd backend
 mvn spring-boot:run
 
-# 5. Start the frontend (in a new terminal)
-cd frontend
-pnpm install
-pnpm dev
+# Optional: start with the local profile to load demo catalogue and Sprint 3 seed data
+mvn spring-boot:run -Dspring-boot.run.profiles=local
 ```
 
-API documentation (Swagger UI) is served by the backend once it is running. Health and metrics are exposed through Spring Actuator.
+### Database setup, migrations & catalogue seeding
+
+- **Migration directory:** `backend/src/main/resources/db/migration/`
+  - Sprint 1: `V1__tenant_and_venue_hierarchy.sql` through `V4__platform_foundation.sql`
+  - Sprint 2: `V005__qr_credential.sql` (`qr_credential`), `V006__otp_challenge.sql` (`otp_challenge`), `V007__customer_session.sql` (`customer_session`), `V008__menu_item.sql` (`menu_item`), `V009__server_side_cart.sql` (`server_side_cart`, `cart_item`), `V010__customer_order_and_order_item.sql` (`customer_order`, `order_item`).
+  - Sprint 3: `V011__order_workflow_and_tickets.sql` through `V016__stock_level.sql` add order workflow/tickets, payments/webhooks, refunds/receipts, reconciliation/notifications, settings/AI feature flags, and optional stock levels.
+  - `V017__location_code.sql` adds the optional `location.location_code` column without imposing a format or uniqueness rule.
+  - `V018__sprint3_data_integrity.sql` normalizes legacy `IN_PREPARATION` rows to `PREPARING`, tightens the order-status check, and adds tenant/location-scoped foreign keys and guarded cross-row relationship checks. It is forward-only and does not edit V011–V017.
+  - `V019__space_hierarchy_scope.sql` adds tenant/location integrity to nested spaces without editing V018.
+- **Before applying V018/V019 to an existing staging database:** configure the normal PostgreSQL connection variables and run `psql -v ON_ERROR_STOP=1 -d $env:PGDATABASE -f .\docs\db-sprint3-integrity-preflight.sql` from PowerShell at the repository root. Review and resolve reported relationship mismatches explicitly; `IN_PREPARATION` rows are normalization candidates. This read-only query does not alter records. Take a normal database backup/snapshot and follow the approved deployment procedure.
+- **Schema governance:** Hibernate runs with `ddl-auto: validate`; all schema changes are forward-only Flyway migrations (see [`docs/db-schema.md`](docs/db-schema.md)).
+- **Demo catalogue seed data:** Located at `backend/src/main/resources/db/seed/demo-catalogue-seed.json` (24 menu items each for *Café Aroma Hospitality* and *Spice Courtyard Kitchens*) and `backend/src/main/resources/db/seed/demo-catalogue-seed.sql`.
+  - Enabled automatically in `local`/`dev` profile when `nexus.seed.demo-catalogue-enabled=true` (`DEMO_CATALOGUE_SEED_ENABLED=true`).
+  - Completely idempotent: missing demo tenants/venues/items are inserted once and existing records are never duplicated or overwritten.
+  - Manual SQL seeding (optional): `psql -U postgres -d venue_nexus -f backend/src/main/resources/db/seed/demo-catalogue-seed.sql`
+- **Sprint 3 operational seed:** `DemoSprint3SeedRunner` runs only under the `local` or `dev` profile when `nexus.seed.demo-sprint3-enabled=true`. The `local` profile defaults `DEMO_SPRINT3_SEED_ENABLED` to `true`; the default application profile uses `false`. It seeds departments, staff-department assignments, location settings and disabled AI flags for both demo tenants. The service is idempotent and preserves existing rows.
+- **Run the Sprint 3 seed in PowerShell:** from the repository root, run `$env:DEMO_SPRINT3_SEED_ENABLED = "true"` followed by `mvn -f .\backend\pom.xml spring-boot:run "-Dspring-boot.run.profiles=local"`. Flyway runs on application startup before the profile's seed runner.
+
+This checkout configures Spring Actuator health and metrics endpoints, including HikariCP metrics (`/actuator/health`, `/actuator/metrics`, `/actuator/prometheus`). It does not contain HTTP controllers or a springdoc dependency, so business API routes and Swagger UI are not currently provided.
 
 ### Run tests
 
 ```bash
-cd backend && mvn verify       # unit and Testcontainers integration tests
-cd frontend && pnpm test       # Vitest and component tests
-cd frontend && pnpm e2e        # Playwright flows
+cd backend && mvn clean test   # Unit, ArchUnit, Flyway V1-V019, constraint & repository PostgreSQL tests (EmbeddedPostgres)
+cd backend && mvn verify       # Full Maven verification build
+```
+
+PowerShell equivalent from the repository root:
+
+```powershell
+mvn -f .\backend\pom.xml clean test
+mvn -f .\backend\pom.xml verify
+```
+
+The database integration tests use the project's embedded PostgreSQL setup. To run only the Sprint 3 database tests, use:
+
+```powershell
+mvn -f .\backend\pom.xml "-Dtest=FlywayMigrationIntegrationTest,Sprint3EntitiesRepositoriesAndSeedIntegrationTest,Sprint3ConstraintsAndOptimisticLockingIntegrationTest" test
 ```
 
 ## Configuration
 
 All configuration is supplied through environment variables. **Never commit real secrets.**
 
-| Category | Examples |
+| Category | Required / Configurable Environment Variables |
 |---|---|
-| Database | PostgreSQL URL, user, password |
-| Redis / MinIO | Hosts, credentials |
-| Auth | JWT signing secret, token lifetimes |
-| OTP | Provider settings (sandbox adapter by default) |
-| Payment | Provider keys, webhook secret, payment mode, currency (test and live kept separate) |
-| Session | Automatic-logout trigger (`TRANSACTION_COMPLETE` or `ORDER_PLACED`) |
-| AI | Provider credentials (if any), feature flags (`ai.recommendations.enabled`, `ai.chat.enabled`, `ai.routing.enabled`), kill switch |
+| Database | `SPRING_DATASOURCE_URL` (`jdbc:postgresql://localhost:5432/venue_nexus`), `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `HIKARI_MAX_POOL_SIZE`, `HIKARI_MIN_IDLE` |
+| Server | `SERVER_PORT` (`8080`) |
+| Crypto / Security (Sprint 2) | `OTP_PEPPER`, `MOBILE_HASH_PEPPER`, `MOBILE_ENC_KEY` (32-byte Base64 AES-256-GCM key) |
+| Seed Data | `DEMO_CATALOGUE_SEED_ENABLED` (`false` default; `true` in `local` profile) |
+| Redis / MinIO | Hosts, credentials (Platform Phase 1) |
+| Auth / OTP / Payment / AI | JWT signing secret, SMS provider settings, gateway keys, feature flags |
 
-## Security principles
+## Intended security principles
+
+These are platform targets, not verified end-to-end behavior in this checkout. The current backend contains sensitive-data cryptographic utilities and tenant-scoped repository patterns, but no API authentication, authorization, or RBAC layer.
 
 - Backend-enforced RBAC and tenant isolation; cross-tenant access returns not-found.
 - QR identifiers are not credentials. A guest must verify by OTP; only hashed tokens are stored.
@@ -214,16 +246,19 @@ All configuration is supplied through environment variables. **Never commit real
 
 ## Documentation
 
-Sprint documents live in `docs/sprints/`. Each sprint has four documents.
+The README references architecture, API, event, security, deployment, and Sprint 1–4 documents, but they are not present in this checkout. Only the database schema summary is available under `docs/`.
 
-| Document | Purpose |
+| Document | Purpose | Present in this checkout |
 |---|---|
-| Phase 1 – PRD | Product requirements, scope, acceptance criteria |
-| Phase 2 – TRD | Technical design, APIs, data, security, tests |
-| Phase 3 – UI/UX | Screens, flows, states, accessibility |
-| Phase 4 – Implementation | Work packages, team allocation, risks, handoff |
+| Architecture | Module boundaries and deployment topology | No |
+| API contract | Routes, DTOs, error and response shapes | No |
+| Event contract | Domain events and payloads | No |
+| Security | Authentication, authorization, threat model | No |
+| Deployment | Environments, secrets, operations and runbooks | No |
+| Sprint 1–4 PRD/TRD/UI/implementation docs | Acceptance criteria and delivery plans | No |
+| Database schema | Relational schema summary | Yes (`docs/db-schema.md`) |
 
-Open decisions (payment gateway, AI scope, refund policy, automatic-logout trigger, Sprint 3 capacity) are tracked in the *Open decisions* tables of the sprint documents.
+Detailed open-decision tables are not present in this checkout; README references to those decisions remain unresolved here.
 
 ## Branching and contributing
 

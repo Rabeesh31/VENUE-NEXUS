@@ -1,0 +1,27 @@
+spring:
+  config:
+    activate:
+      on-profile: local
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.venuenexus: DEBUG
+    org.springframework.web: INFO
+    org.springframework.security: DEBUG
+
+nexus:
+  seed:
+    demo-catalogue-enabled: ${DEMO_CATALOGUE_SEED_ENABLED:true}
+    demo-sprint3-enabled: ${DEMO_SPRINT3_SEED_ENABLED:true}

@@ -52,6 +52,9 @@ public class Location extends BaseAuditableEntity {
     @Column(name = "name", nullable = false)
     private String name;
 
+    @Column(name = "location_code")
+    private String locationCode;
+
     @Column(name = "timezone", nullable = false)
     private String timezone;
 

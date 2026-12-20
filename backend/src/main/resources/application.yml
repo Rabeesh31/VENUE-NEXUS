@@ -67,6 +67,16 @@ management:
       prometheus:
         enabled: true
 
+nexus:
+  security:
+    otp-pepper: ${OTP_PEPPER:local-dev-otp-pepper-override-in-env}
+    mobile-hash-pepper: ${MOBILE_HASH_PEPPER:local-dev-mobile-hash-pepper-override-in-env}
+    # 32-byte (256-bit) Base64-encoded AES-GCM key; MUST be overridden via MOBILE_ENC_KEY in non-local environments
+    mobile-encryption-key: ${MOBILE_ENC_KEY:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+  seed:
+    demo-catalogue-enabled: ${DEMO_CATALOGUE_SEED_ENABLED:false}
+    demo-sprint3-enabled: ${DEMO_SPRINT3_SEED_ENABLED:false}
+
 # OpenAPI documentation
 springdoc:
   api-docs:

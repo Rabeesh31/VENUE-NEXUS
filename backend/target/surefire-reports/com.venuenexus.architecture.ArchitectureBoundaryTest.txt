@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.venuenexus.architecture.ArchitectureBoundaryTest
+-------------------------------------------------------------------------------
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.787 s -- in com.venuenexus.architecture.ArchitectureBoundaryTest

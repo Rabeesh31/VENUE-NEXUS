@@ -1,0 +1,9 @@
+spring:
+  config:
+    activate:
+      on-profile: local
+
+nexus:
+  seed:
+    demo-catalogue-enabled: ${DEMO_CATALOGUE_SEED_ENABLED:true}
+    demo-sprint3-enabled: ${DEMO_SPRINT3_SEED_ENABLED:true}

@@ -1,0 +1,9 @@
+com\venuenexus\catalogue\seed\DemoCatalogueSeedIntegrationTest.class
+com\venuenexus\db\Sprint3ConstraintsAndOptimisticLockingIntegrationTest.class
+com\venuenexus\db\Sprint3EntitiesRepositoriesAndSeedIntegrationTest.class
+com\venuenexus\support\AbstractPostgresIntegrationTest.class
+com\venuenexus\architecture\ArchitectureBoundaryTest.class
+com\venuenexus\db\DatabaseConstraintsIntegrationTest.class
+com\venuenexus\common\security\SensitiveDataSecurityUnitTest.class
+com\venuenexus\db\Sprint2EntitiesAndRepositoriesIntegrationTest.class
+com\venuenexus\db\FlywayMigrationIntegrationTest.class

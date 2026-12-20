@@ -1,0 +1,90 @@
+spring:
+  application:
+    name: venue-nexus-sprint3-phase3
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:standalone}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${POSTGRES_HOST:127.0.0.1}:${POSTGRES_PORT:5432}/${POSTGRES_DB:venuenexus_p3}}
+    username: ${SPRING_DATASOURCE_USERNAME:${POSTGRES_USER:venuenexus_user}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${POSTGRES_PASSWORD:}}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: VenueNexusPhase3Pool
+      maximum-pool-size: ${HIKARI_MAX_POOL_SIZE:10}
+      minimum-idle: ${HIKARI_MIN_IDLE:2}
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://127.0.0.1:8081/realms/venue-nexus}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: when_authorized
+
+nexus:
+  session:
+    idle-timeout-minutes: ${NEXUS_SESSION_IDLE_TIMEOUT_MINUTES:15}
+    pending-confirmation-timeout-minutes: ${NEXUS_SESSION_PENDING_TIMEOUT_MINUTES:10}
+    absolute-timeout-hours: ${NEXUS_SESSION_ABSOLUTE_TIMEOUT_HOURS:6}
+    activity-throttle-seconds: 30
+    handoff-grace-minutes: ${NEXUS_SESSION_HANDOFF_GRACE_MINUTES:10}
+    order-view-ttl-minutes: ${NEXUS_SESSION_ORDER_VIEW_TTL_MINUTES:120}
+    auto-logout-trigger: ${NEXUS_SESSION_AUTO_LOGOUT_TRIGGER:TRANSACTION_COMPLETE}
+    credential-signing-key: ${SESSION_CREDENTIAL_SIGNING_KEY:}
+    order-view-signing-key: ${ORDER_VIEW_SIGNING_KEY:}
+  payment:
+    provider: ${NEXUS_PAYMENT_PROVIDER:fake}
+    currency: ${NEXUS_PAYMENT_CURRENCY:INR}
+    offline-settlement-default: ${NEXUS_PAYMENT_OFFLINE_SETTLEMENT_DEFAULT:false}
+    created-ttl-minutes: ${NEXUS_PAYMENT_CREATED_TTL_MINUTES:30}
+    checkout-timeout-minutes: ${NEXUS_PAYMENT_CHECKOUT_TIMEOUT_MINUTES:15}
+    confirm-poll-seconds: ${NEXUS_PAYMENT_CONFIRM_POLL_SECONDS:5}
+    razorpay-key-id: ${RAZORPAY_KEY_ID:}
+    razorpay-key-secret: ${RAZORPAY_KEY_SECRET:}
+    razorpay-webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+  refund:
+    default-window-days: ${NEXUS_REFUND_DEFAULT_WINDOW_DAYS:7}
+    approval-timeout-hours: ${NEXUS_REFUND_APPROVAL_TIMEOUT_HOURS:72}
+  ticket:
+    late-after-minutes: ${NEXUS_TICKET_LATE_AFTER_MINUTES:15}
+  webhook:
+    dedupe-ttl-hours: ${NEXUS_WEBHOOK_DEDUPE_TTL_HOURS:24}
+    topic-retention-hours: ${NEXUS_WEBHOOK_TOPIC_RETENTION_HOURS:24}
+  workflow:
+    provider: ${NEXUS_WORKFLOW_PROVIDER:jobs}
+  ai:
+    provider: ${NEXUS_AI_PROVIDER:none}
+    timeout-ms: ${NEXUS_AI_TIMEOUT_MS:800}
+    base-url: ${NEXUS_AI_BASE_URL:http://ai-service:8000}
+    service-token: ${AI_SERVICE_TOKEN:}
+  notifications:
+    poll-seconds: ${NEXUS_NOTIFICATIONS_POLL_SECONDS:10}
+  stock:
+    enabled: ${NEXUS_STOCK_ENABLED:false}
+  reconcile:
+    cron: ${NEXUS_RECONCILE_CRON:0 0 2 * * *}

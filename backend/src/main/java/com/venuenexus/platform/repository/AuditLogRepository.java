@@ -17,10 +17,10 @@ import java.util.UUID;
 @Repository
 public interface AuditLogRepository extends JpaRepository<AuditLog, UUID> {
 
-    @Query("SELECT MAX(a.tenantSequence) FROM AuditLog a WHERE a.tenantId = :tenantId")
+    @Query("SELECT MAX(a.sequence) FROM AuditLog a WHERE a.tenantId = :tenantId")
     Optional<Long> findLatestSequenceByTenantId(@Param("tenantId") UUID tenantId);
 
-    @Query("SELECT a FROM AuditLog a WHERE a.tenantId = :tenantId AND a.tenantSequence = (SELECT MAX(sub.tenantSequence) FROM AuditLog sub WHERE sub.tenantId = :tenantId)")
+    @Query("SELECT a FROM AuditLog a WHERE a.tenantId = :tenantId AND a.sequence = (SELECT MAX(sub.sequence) FROM AuditLog sub WHERE sub.tenantId = :tenantId)")
     Optional<AuditLog> findLatestRecordByTenantId(@Param("tenantId") UUID tenantId);
 
     Page<AuditLog> findByTenantId(UUID tenantId, Pageable pageable);

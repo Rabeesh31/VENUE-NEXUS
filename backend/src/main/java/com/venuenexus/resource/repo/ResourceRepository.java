@@ -14,12 +14,14 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
 /**
  * Tenant-scoped repository for physical resources.
  * Plain findById is hidden on purpose: every lookup takes tenantId.
  * Location-scoped callers pass their allowed location ids; null = whole tenant.
  */
+@Repository("phase5ResourceRepository")
 public interface ResourceRepository extends JpaRepository<Resource, UUID> {
 
     @Override

@@ -1,0 +1,27 @@
+# Test profile configuration (H2 PostgreSQL compatibility when Testcontainers Docker is absent)
+spring:
+  flyway:
+    enabled: false
+  datasource:
+    url: jdbc:h2:mem:venuenexus_s3_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8081/realms/venue-nexus
+
+nexus:
+  session:
+    credential-signing-key: test-only-session-credential-signing-key-minimum-32-bytes-long!
+    order-view-signing-key: test-only-order-view-signing-key-minimum-32-bytes-long!
+  payment:
+    provider: fake

@@ -1,0 +1,12 @@
+# STAND-IN: local standalone profile configuration (replaced by team config on merge)
+spring:
+  flyway:
+    enabled: true
+    locations: classpath:db/standalone
+  jpa:
+    show-sql: false
+
+logging:
+  level:
+    root: INFO
+    com.venuenexus: INFO

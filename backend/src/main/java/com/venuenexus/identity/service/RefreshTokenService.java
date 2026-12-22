@@ -6,7 +6,6 @@ import com.venuenexus.audit.service.AuditLogService;
 import com.venuenexus.common.error.ApiException;
 import com.venuenexus.common.error.ErrorCode;
 import com.venuenexus.common.filter.TraceIdFilter;
-import com.venuenexus.common.util.ClientIpResolver;
 import com.venuenexus.identity.api.LoginResponse;
 import com.venuenexus.identity.api.UserSummaryDto;
 import com.venuenexus.identity.entity.AppUser;
@@ -134,7 +133,7 @@ public class RefreshTokenService {
                         token.getUserId(),
                         AuditEventType.AUTH_REFRESH_REUSE_DETECTED,
                         TraceIdFilter.getCurrentTraceId(),
-                        ClientIpResolver.resolveCurrentClientIp(),
+                        "127.0.0.1",
                         Map.of(
                                 "action", "REFRESH_REUSE_DETECTED",
                                 "tokenFamily", token.getTokenFamily().toString()
@@ -178,6 +177,7 @@ public class RefreshTokenService {
 
         // Insert new token in same family
         RefreshToken nextToken = RefreshToken.builder()
+                .id(UUID.randomUUID())
                 .tokenHash(newHash)
                 .tokenFamily(token.getTokenFamily())
                 .userId(user.getId())

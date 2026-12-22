@@ -16,6 +16,12 @@ export function getAuthenticatedUser() {
   return getStoredUser();
 }
 
+export function getApiErrorData(error) {
+  if (!error || typeof error !== "object" || !("errorData" in error)) return null;
+  const { errorData } = error;
+  return errorData && typeof errorData === "object" ? errorData : null;
+}
+
 export function clearAuthentication() {
   localStorage.removeItem(ACCESS_TOKEN_KEY);
   localStorage.removeItem(REFRESH_TOKEN_KEY);

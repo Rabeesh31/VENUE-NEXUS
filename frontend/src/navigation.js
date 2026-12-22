@@ -1,22 +1,24 @@
-// Single source of truth for navigation: sidebar, overview tiles and the Ctrl+K palette all read from here.
+// Single source of truth for sidebar and workspace navigation.
 export const NAV_ITEMS = [
-  { label: "Overview", icon: "grid", blurb: "Your workspace at a glance",
+  { label: "Overview", shortLabel: "Home", icon: "grid", blurb: "Your workspace at a glance",
     roles: ["user", "admin", "staff", "supervisor", "venue_manager", "tenant_admin", "platform_admin"] },
-  { label: "Space Hierarchy", icon: "layers", blurb: "Buildings, floors and zones",
+  { label: "Space Hierarchy", shortLabel: "Spaces", icon: "layers", blurb: "Buildings, floors and zones",
     roles: ["admin", "venue_manager", "tenant_admin"] },
-  { label: "Departments", icon: "people", blurb: "Teams that run each space",
+  { label: "Departments", shortLabel: "Teams", icon: "people", blurb: "Teams that run each space",
     roles: ["admin", "venue_manager", "tenant_admin"] },
-  { label: "Resources", icon: "box", blurb: "Register and track physical assets",
+  { label: "Resources", shortLabel: "Assets", icon: "box", blurb: "Register and track physical assets",
     roles: ["user", "admin", "staff", "supervisor", "venue_manager", "tenant_admin"] },
-  { label: "QR Management", icon: "qr", blurb: "Issue, print, revoke and reissue QR tags",
+  { label: "QR Management", shortLabel: "QR", icon: "qr", blurb: "Issue, print, revoke and reissue QR tags",
     roles: ["admin", "venue_manager", "tenant_admin", "supervisor"] },
-  { label: "Locations", icon: "pin", blurb: "Sites your organisation operates",
+  { label: "Locations", shortLabel: "Sites", icon: "pin", blurb: "Sites your organisation operates",
     roles: ["admin", "venue_manager", "tenant_admin"] },
-  { label: "Organisations", icon: "building", blurb: "Organisations under your tenant",
+  { label: "Organisations", shortLabel: "Orgs", icon: "building", blurb: "Organisations under your tenant",
     roles: ["admin", "tenant_admin"] },
-  { label: "Staff Management", icon: "people", blurb: "Manage staff access and roles",
+  { label: "Staff Management", shortLabel: "Staff", icon: "people", blurb: "Manage staff access and roles",
     roles: ["admin", "venue_manager", "tenant_admin"] },
-  { label: "Tenants", icon: "key", blurb: "Platform-wide tenant control",
+  { label: "Venue Operations", shortLabel: "Operations", icon: "grid", blurb: "Guest check-ins, tables and menu catalogue",
+    roles: ["staff", "supervisor", "venue_manager", "tenant_admin"] },
+  { label: "Tenants", shortLabel: "Tenants", icon: "key", blurb: "Platform-wide tenant control",
     roles: ["admin", "platform_admin"] }
 ];
 
@@ -25,8 +27,3 @@ export function getNavItems(roles = []) {
   return NAV_ITEMS.filter((item) => item.roles.some((role) => normalized.includes(role)));
 }
 
-// The page a role most likely wants first.
-export function suggestedStart(items) {
-  const order = ["Space Hierarchy", "Resources", "QR Management"];
-  return order.find((label) => items.some((item) => item.label === label)) || null;
-}

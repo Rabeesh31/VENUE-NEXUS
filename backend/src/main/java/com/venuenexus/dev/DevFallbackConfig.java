@@ -3,6 +3,7 @@ package com.venuenexus.dev;
 import com.venuenexus.resource.port.Ports.AuditPort;
 import com.venuenexus.resource.port.Ports.CallerContext;
 import com.venuenexus.resource.port.Ports.VenueLookup;
+import com.venuenexus.security.SecurityConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -110,7 +111,7 @@ public class DevFallbackConfig {
      * Backs off automatically whenever Phase 3's real SecurityConfig provides a SecurityFilterChain bean.
      */
     @Bean
-    @ConditionalOnMissingBean(SecurityFilterChain.class)
+    @ConditionalOnMissingBean(value = {SecurityFilterChain.class, SecurityConfig.class})
     public SecurityFilterChain fallbackSecurityFilterChain(HttpSecurity http) throws Exception {
         log.warn("STANDALONE DEV/TEST: Activating fallback SecurityFilterChain. Backs off when Phase 3 SecurityConfig is present.");
         http

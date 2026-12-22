@@ -1,0 +1,66 @@
+{
+  "realm": "venue-nexus",
+  "enabled": true,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "requiredActions": [
+    {
+      "alias": "CONFIGURE_TOTP",
+      "name": "Configure OTP",
+      "providerId": "CONFIGURE_TOTP",
+      "enabled": true,
+      "defaultAction": false
+    }
+  ],
+  "roles": {
+    "realm": [
+      { "name": "TENANT_ADMIN", "description": "Tenant administrator (TOTP MFA required)" },
+      { "name": "VENUE_MANAGER", "description": "Venue manager (TOTP MFA required)" },
+      { "name": "SUPERVISOR", "description": "Venue supervisor" },
+      { "name": "STAFF", "description": "Venue floor/kitchen staff" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "venue-nexus-web",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:5173/*", "http://127.0.0.1:5173/*"],
+      "webOrigins": ["http://localhost:5173", "http://127.0.0.1:5173"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "venue_ids",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "venue_ids",
+            "claim.name": "venue_ids",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "staff-mobile",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["com.venuenexus.staff://callback"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "use.refresh.tokens": "true"
+      }
+    }
+  ]
+}

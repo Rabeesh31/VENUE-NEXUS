@@ -1,0 +1,34 @@
+{
+  "title": "OTP and sessions",
+  "uid": "venue-nexus-otp-sessions",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "OTP Sent / Failed / Locked",
+      "targets": [
+        { "expr": "sum(otp_sent_total)", "legendFormat": "sent" },
+        { "expr": "sum(otp_failed_total)", "legendFormat": "failed" },
+        { "expr": "sum(otp_locked_total)", "legendFormat": "locked" }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Customer Sessions by State",
+      "targets": [
+        { "expr": "sum by (state) (session_state_total)", "legendFormat": "{{state}}" }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Orders Placed",
+      "targets": [
+        { "expr": "sum(order_placed_total)", "legendFormat": "orders" }
+      ]
+    }
+  ]
+}

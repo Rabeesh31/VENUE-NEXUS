@@ -8,6 +8,7 @@ const PATHS = {
   building: "M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3",
   key: "M14 10a4 4 0 1 0-3.9-4.9A4 4 0 0 0 14 10zM12 9l-9 9v3h3v-2h2v-2h2l1.5-1.5",
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",
+  logout: "M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6",
   arrow: "M5 12h14M13 6l6 6-6 6"
 };
 

@@ -200,7 +200,7 @@ export default function QrManagementPage({ activeLocation }) {
         />
       ) : (
         <>
-          <div className="vn-table-wrapper">
+          <div className="vn-table-wrapper vn-qr-management-table">
             <table className="vn-table">
               <thead>
                 <tr>

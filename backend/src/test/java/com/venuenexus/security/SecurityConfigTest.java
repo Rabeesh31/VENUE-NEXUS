@@ -5,7 +5,7 @@ import com.venuenexus.common.filter.TraceIdFilter;
 import io.swagger.v3.oas.models.OpenAPI;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.cors.CorsConfiguration;
@@ -64,7 +64,10 @@ class SecurityConfigTest {
                 new org.springframework.mock.web.MockHttpServletRequest("GET", "/api/v1/auth/login");
         CorsConfiguration config = corsConfigurationSource.getCorsConfiguration(request);
         assertThat(config).isNotNull();
-        assertThat(config.getAllowedOrigins()).contains("http://localhost:3000");
+        assertThat(config.getAllowedOrigins()).contains(
+                "http://localhost:3000",
+                "http://localhost:5173",
+                "http://127.0.0.1:5173");
         assertThat(config.getExposedHeaders()).contains("X-Trace-Id");
         assertThat(config.getAllowedHeaders()).contains("Authorization", "Content-Type", "Idempotency-Key");
         assertThat(config.getAllowCredentials()).isTrue();

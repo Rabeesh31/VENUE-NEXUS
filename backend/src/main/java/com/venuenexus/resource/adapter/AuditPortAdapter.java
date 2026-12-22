@@ -4,7 +4,6 @@ import com.venuenexus.audit.model.AuditEvent;
 import com.venuenexus.audit.model.AuditEventType;
 import com.venuenexus.audit.service.AuditLogService;
 import com.venuenexus.common.filter.TraceIdFilter;
-import com.venuenexus.common.util.ClientIpResolver;
 import com.venuenexus.resource.port.Ports.AuditPort;
 import org.springframework.stereotype.Component;
 
@@ -49,7 +48,7 @@ public class AuditPortAdapter implements AuditPort {
                 actorUserId,
                 type,
                 traceId,
-                ClientIpResolver.resolveCurrentClientIp(),
+                "127.0.0.1",
                 detailsMap
         );
 

@@ -28,7 +28,6 @@ public class SessionSecurityConfig {
     SecurityFilterChain customerOtpFilterChain(HttpSecurity http) throws Exception {
         return http
                 .securityMatcher("/api/v1/customer/otp/**")
-                .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
@@ -58,7 +57,6 @@ public class SessionSecurityConfig {
         );
         return http
                 .securityMatcher("/api/v1/customer/**")
-                .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)

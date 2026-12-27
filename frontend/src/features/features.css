@@ -19,8 +19,8 @@
 .vn-page-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 2.5rem 1.5rem; display: flex; justify-content: center; align-items: center; }
 
 /* Modal */
-.vn-modal-backdrop { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(31, 37, 71, .32); backdrop-filter: blur(6px); animation: vnFadeIn .15s ease-out; }
-.vn-modal-card { width: 100%; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); animation: vnSlideUp .2s cubic-bezier(.16, 1, .3, 1); }
+.vn-modal-backdrop { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(31, 37, 71, .32); backdrop-filter: blur(6px); }
+.vn-modal-card { width: 100%; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); }
 .vn-modal-header { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 1.5rem; border-bottom: 1px solid var(--line); }
 .vn-modal-title { margin: 0; font-size: 1.25rem; }
 .vn-modal-close { background: var(--canvas); border: 0; color: var(--muted); font-size: 1.2rem; line-height: 1; padding: .35rem .65rem; border-radius: 10px; }
@@ -78,7 +78,6 @@
 .vn-table th { background: #f9faff; color: var(--muted); font-weight: 600; font-size: .8rem; padding: .8rem 1rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .vn-table td { padding: .9rem 1rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .vn-table tbody tr:last-child td { border-bottom: 0; }
-.vn-table tbody tr { transition: background .12s ease; }
 .vn-table tbody tr:hover td { background: #f9faff; }
 .vn-row-actions { display: flex; gap: .5rem; align-items: center; }
 .vn-btn-sm { padding: .3rem .7rem !important; font-size: .78rem !important; }

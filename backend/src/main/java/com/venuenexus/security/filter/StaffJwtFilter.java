@@ -6,11 +6,10 @@ import com.venuenexus.audit.service.AuditLogService;
 import com.venuenexus.common.error.ApiException;
 import com.venuenexus.common.error.ErrorCode;
 import com.venuenexus.common.filter.TraceIdFilter;
-import com.venuenexus.common.util.ClientIpResolver;
-import com.venuenexus.security.jwt.CurrentStaffTokenValidator;
 import com.venuenexus.security.context.CurrentStaff;
 import com.venuenexus.security.context.ScopeContext;
 import com.venuenexus.security.context.TenantContext;
+import com.venuenexus.security.ScopeContext.ScopePrincipal;
 import com.venuenexus.security.denylist.TokenDenylist;
 import com.venuenexus.security.handler.JsonAuthenticationEntryPoint;
 import com.venuenexus.security.jwt.StaffJwtService;
@@ -31,6 +30,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * Filter that validates incoming staff JWT bearer tokens, checks token revocation,
@@ -56,22 +57,6 @@ public class StaffJwtFilter extends OncePerRequestFilter {
     private final JsonAuthenticationEntryPoint authenticationEntryPoint;
     private final AuthMetricsService authMetricsService;
     private final AuditLogService auditLogService;
-    private final CurrentStaffTokenValidator currentStaffTokenValidator;
-
-    public StaffJwtFilter(
-            StaffJwtService staffJwtService,
-            TokenDenylist tokenDenylist,
-            JsonAuthenticationEntryPoint authenticationEntryPoint,
-            AuthMetricsService authMetricsService,
-            AuditLogService auditLogService,
-            CurrentStaffTokenValidator currentStaffTokenValidator) {
-        this.staffJwtService = staffJwtService;
-        this.tokenDenylist = tokenDenylist;
-        this.authenticationEntryPoint = authenticationEntryPoint;
-        this.authMetricsService = authMetricsService;
-        this.auditLogService = auditLogService;
-        this.currentStaffTokenValidator = currentStaffTokenValidator;
-    }
 
     public StaffJwtFilter(
             StaffJwtService staffJwtService,
@@ -79,14 +64,18 @@ public class StaffJwtFilter extends OncePerRequestFilter {
             JsonAuthenticationEntryPoint authenticationEntryPoint,
             AuthMetricsService authMetricsService,
             AuditLogService auditLogService) {
-        this(staffJwtService, tokenDenylist, authenticationEntryPoint, authMetricsService, auditLogService, null);
+        this.staffJwtService = staffJwtService;
+        this.tokenDenylist = tokenDenylist;
+        this.authenticationEntryPoint = authenticationEntryPoint;
+        this.authMetricsService = authMetricsService;
+        this.auditLogService = auditLogService;
     }
 
     public StaffJwtFilter(
             StaffJwtService staffJwtService,
             TokenDenylist tokenDenylist,
             JsonAuthenticationEntryPoint authenticationEntryPoint) {
-        this(staffJwtService, tokenDenylist, authenticationEntryPoint, null, null, null);
+        this(staffJwtService, tokenDenylist, authenticationEntryPoint, null, null);
     }
 
     @Override
@@ -118,8 +107,6 @@ public class StaffJwtFilter extends OncePerRequestFilter {
                 throw new ApiException(ErrorCode.AUTH_TOKEN_REVOKED);
             }
 
-            validateCurrentUser(claims);
-
             // 3. Establish Spring Security Authentication
             var authority = new SimpleGrantedAuthority("ROLE_" + claims.rol().name());
             var authToken = new UsernamePasswordAuthenticationToken(claims.uid(), null, List.of(authority));
@@ -129,6 +116,15 @@ public class StaffJwtFilter extends OncePerRequestFilter {
             TenantContext.setTenantId(claims.tid());
             ScopeContext.set(new ScopeContext(claims.rol(), claims.tid(), claims.oid(), claims.lid(), claims.did()));
             CurrentStaff.set(new CurrentStaff(claims.uid(), claims.rol(), claims.tid(), claims.oid(), claims.lid(), claims.did(), claims.jti()));
+            if (claims.tid() != null) {
+                com.venuenexus.security.TenantContext.set(claims.tid());
+            }
+            Set<UUID> venueIds = claims.lid() == null ? Set.of() : Set.of(claims.lid());
+            com.venuenexus.security.ScopeContext.set(new ScopePrincipal(
+                    claims.uid(),
+                    claims.tid(),
+                    venueIds,
+                    Set.of(claims.rol().name())));
 
             filterChain.doFilter(request, response);
         } catch (ApiException ex) {
@@ -145,7 +141,7 @@ public class StaffJwtFilter extends OncePerRequestFilter {
                         claims.uid(),
                         AuditEventType.AUTH_LOGIN_FAILED,
                         TraceIdFilter.getCurrentTraceId(),
-                        ClientIpResolver.resolveClientIp(request),
+                        "127.0.0.1",
                         Map.of(
                                 "action", "TOKEN_REJECTED",
                                 "reason", ex.getErrorCode().name()
@@ -160,17 +156,12 @@ public class StaffJwtFilter extends OncePerRequestFilter {
         }
     }
 
-    private void validateCurrentUser(StaffTokenClaims claims) {
-        if (currentStaffTokenValidator == null) {
-            return;
-        }
-        currentStaffTokenValidator.validate(claims);
-    }
-
     private void clearAllContexts() {
         SecurityContextHolder.clearContext();
         TenantContext.clear();
         ScopeContext.clear();
         CurrentStaff.clear();
+        com.venuenexus.security.TenantContext.clear();
+        com.venuenexus.security.ScopeContext.clear();
     }
 }

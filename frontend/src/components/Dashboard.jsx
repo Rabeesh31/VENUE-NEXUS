@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Sidebar from "./Sidebar";
 import Icon from "./Icon";
-import CommandPalette from "./CommandPalette";
-import { getNavItems, suggestedStart } from "../navigation";
+import { getNavItems } from "../navigation";
 import LocationSwitcher from "./LocationSwitcher";
 import SpaceHierarchyPage from "../features/hierarchy/SpaceHierarchyPage";
 import DepartmentsPage from "../features/departments/DepartmentsPage";
@@ -12,42 +11,17 @@ import LocationsPage from "../features/hierarchy/LocationsPage";
 import OrganisationsPage from "../features/hierarchy/OrganisationsPage";
 import TenantsPage from "../features/hierarchy/TenantsPage";
 import StaffManagementPage from "../features/staff/StaffManagementPage";
+import StaffPortal from "../features/staff/StaffPortal";
 
-export default function Dashboard({ user, onLogout }) {
+export default function Dashboard({ user, onLogout, onOpenCustomerPortal }) {
   const [activePage, setActivePage] = useState("Overview");
   const [activeLocation, setActiveLocation] = useState(null);
-  const [paletteOpen, setPaletteOpen] = useState(false);
-  const [history, setHistory] = useState([]);
   const roles = Array.isArray(user.roles) ? user.roles : [];
   const navItems = getNavItems(roles);
-  const startLabel = suggestedStart(navItems);
   const locationName = activeLocation?.name || activeLocation?.location_name || "";
-  const displayName = user.name || user.full_name || "there";
-
-  useEffect(() => {
-    function onKey(event) {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setPaletteOpen((open) => !open);
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
 
   function go(label) {
-    setPaletteOpen(false);
-    if (label === activePage) return;
-    setHistory((stack) => [...stack, activePage]);
     setActivePage(label);
-  }
-
-  function goBack() {
-    setHistory((stack) => {
-      if (stack.length === 0) return stack;
-      setActivePage(stack[stack.length - 1]);
-      return stack.slice(0, -1);
-    });
   }
 
   function handleLocationChanged(location) {
@@ -58,42 +32,31 @@ export default function Dashboard({ user, onLogout }) {
 
   return (
     <div className="app-shell">
-      <Sidebar roles={roles} activePage={activePage} onNavigate={go} />
+      <Sidebar
+        roles={roles}
+        activePage={activePage}
+        user={user}
+        onNavigate={go}
+        onLogout={onLogout}
+      />
       <main className="main-panel">
         <header className="topbar">
           <div className="topbar-title">
-            {history.length > 0 && (
-              <button className="back-button" onClick={goBack}>
-                <span aria-hidden="true">&larr;</span> Back to {history[history.length - 1]}
-              </button>
-            )}
-            <p className="crumb">Venue Nexus{locationName ? ` / ${locationName}` : ""}</p>
+            <p className="crumb">Venue Nexus</p>
             <h1>{activePage}</h1>
-          </div>
-          <div className="user-area">
-            <button className="palette-trigger" onClick={() => setPaletteOpen(true)}>
-              <Icon name="search" size={16} />
-              <span>Jump to</span>
-              <kbd>Ctrl K</kbd>
-            </button>
-            <div className="user-details">
-              <strong>{user.name || user.full_name || user.email || "User"}</strong>
-              <span>{roles.join(", ") || "Member"}</span>
-            </div>
-            <button className="secondary-button" onClick={onLogout}>Log out</button>
           </div>
         </header>
 
         <section className="content-area">
-          <div className="welcome-row">
-            <div>
-              <h2>Hello, {displayName}</h2>
-              <p className="muted">
-                {locationName ? `Working in ${locationName}.` : "Choose a location to scope every page."}
-              </p>
+          {activePage !== "Venue Operations" && (
+            <div className="workspace-context">
+              <div className="workspace-context-copy">
+                <span className="eyebrow">Location scope</span>
+                <p>{locationName ? `Showing data for ${locationName}` : "Select a location to see its data."}</p>
+              </div>
+              <LocationSwitcher onLocationChanged={handleLocationChanged} />
             </div>
-            <LocationSwitcher onLocationChanged={handleLocationChanged} />
-          </div>
+          )}
 
           {activePage === "Overview" && (
             <>
@@ -102,36 +65,38 @@ export default function Dashboard({ user, onLogout }) {
                   No active location yet. Pick one above and every page will show only that site&apos;s data.
                 </p>
               )}
-              <div className="stat-grid">
-                <article className="stat-card">
-                  <span className="stat-label">Your role</span>
-                  <strong>{roles.join(", ") || "Member"}</strong>
-                  <span className="stat-note">Set by your organisation</span>
-                </article>
-                <article className="stat-card">
-                  <span className="stat-label">Active location</span>
-                  <strong>{locationName || "None selected"}</strong>
-                  <span className="stat-note">Only permitted locations are listed</span>
-                </article>
-                <article className="stat-card">
-                  <span className="stat-label">Pages you can open</span>
-                  <strong>{navItems.length - 1}</strong>
-                  <span className="stat-note">Based on your role</span>
-                </article>
+              <div className="workspace-section-heading">
+                <div>
+                  <span className="eyebrow">Workspace</span>
+                  <h2>Venue tools</h2>
+                  <p className="muted">Choose a section to manage your venue.</p>
+                </div>
               </div>
-
-              <h3 className="section-title">Go straight to</h3>
+              <h3 className="section-title">Sections</h3>
               <div className="action-grid">
+                {onOpenCustomerPortal && (
+                  <button
+                    className="action-tile customer-portal-tile"
+                    aria-label="Customer Portal"
+                    onClick={onOpenCustomerPortal}
+                  >
+                    <span className="action-icon"><Icon name="qr" size={22} /></span>
+                    <span className="action-text">
+                      <strong>Customer Portal</strong>
+                      <small>Preview the guest check-in and ordering flow</small>
+                    </span>
+                    <Icon name="arrow" size={18} />
+                  </button>
+                )}
                 {navItems.filter((item) => item.label !== "Overview").map((item) => (
                   <button key={item.label}
-                    className={`action-tile ${item.label === startLabel ? "suggested" : ""}`}
+                    className="action-tile"
                     onClick={() => go(item.label)}>
                     <span className="action-icon"><Icon name={item.icon} size={22} /></span>
                     <span className="action-text">
                       <strong>{item.label}</strong>
                       <small>{item.blurb}</small>
                     </span>
-                    {item.label === startLabel && <span className="action-flag">Start here</span>}
                     <Icon name="arrow" size={18} />
                   </button>
                 ))}
@@ -174,11 +139,12 @@ export default function Dashboard({ user, onLogout }) {
           {activePage === "Staff Management" && (
             <StaffManagementPage activeLocation={activeLocation} />
           )}
+
+          {activePage === "Venue Operations" && (
+            <StaffPortal embedded initialVenueId={activeLocation?.id} />
+          )}
         </section>
       </main>
-      {paletteOpen && (
-        <CommandPalette items={navItems} onSelect={go} onClose={() => setPaletteOpen(false)} />
-      )}
     </div>
   );
 }

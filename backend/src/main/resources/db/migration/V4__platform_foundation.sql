@@ -20,7 +20,7 @@ CREATE TABLE audit_chain (
 CREATE TABLE audit_log (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID REFERENCES tenant(id) ON DELETE SET NULL,
-    user_id UUID REFERENCES app_user(id) ON DELETE SET NULL,
+    user_id REFERENCES app_user(id) ON DELETE SET NULL,
     sequence BIGINT NOT NULL,
     event_type VARCHAR(100) NOT NULL,
     outcome VARCHAR(50) NOT NULL CHECK (outcome IN ('SUCCESS', 'FAILURE', 'DENIED')),
@@ -33,7 +33,6 @@ CREATE TABLE audit_log (
     CONSTRAINT uq_audit_tenant_sequence UNIQUE (tenant_id, sequence)
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_audit_platform_sequence ON audit_log (sequence) WHERE tenant_id IS NULL;
 CREATE INDEX idx_audit_log_tenant_id ON audit_log(tenant_id);
 CREATE INDEX idx_audit_log_event_type ON audit_log(event_type);
 CREATE INDEX idx_audit_log_trace_id ON audit_log(trace_id);

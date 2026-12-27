@@ -36,14 +36,25 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleApiException(ApiException ex, HttpServletRequest request) {
         String traceId = resolveTraceId();
         ErrorCode errorCode = ex.getErrorCode();
+        List<ApiError.FieldErrorDetail> details = new ArrayList<>(ex.getDetails());
+        if (ex.getAttemptsRemaining() != null) {
+            details.add(new ApiError.FieldErrorDetail(
+                    "attemptsRemaining",
+                    ex.getAttemptsRemaining().toString()));
+        }
         ApiError apiError = ApiError.of(
                 errorCode,
                 ex.getMessage(),
                 request.getRequestURI(),
                 traceId,
-                ex.getDetails()
+                details
         );
-        return buildResponse(apiError, errorCode.getHttpStatus(), traceId);
+        HttpHeaders headers = new HttpHeaders();
+        headers.set(TraceIdFilter.TRACE_HEADER, traceId);
+        if (ex.getRetryAfterSeconds() != null) {
+            headers.set(HttpHeaders.RETRY_AFTER, Long.toString(ex.getRetryAfterSeconds()));
+        }
+        return new ResponseEntity<>(apiError, headers, errorCode.getHttpStatus());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

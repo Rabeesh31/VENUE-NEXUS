@@ -1,7 +1,6 @@
 package com.venuenexus.audit.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 
@@ -19,7 +18,7 @@ import java.util.regex.Pattern;
 public class AuditDetailsSanitizer {
 
     private static final Pattern SENSITIVE_KEY_PATTERN = Pattern.compile(
-            "(?i).*(password|token|secret|authorization|auth_header|bearer|qr|otp|api_?key|credential|credit_?card|cvv).*"
+            "(?i).*(password|token|secret|authorization|auth_header|bearer|qr|otp|api_?key|credential|credit_?card|cvv|mobile|phone|scan_?context|session_?token|signing_?key|pepper|enc_?key).*"
     );
 
     private final ObjectMapper objectMapper;
@@ -62,35 +61,10 @@ public class AuditDetailsSanitizer {
     public String toJsonString(Map<String, Object> details) {
         Map<String, Object> sanitized = sanitize(details);
         try {
-            return objectMapper.writeValueAsString(canonicalize(objectMapper.valueToTree(sanitized)));
+            return objectMapper.writeValueAsString(sanitized);
         } catch (JsonProcessingException e) {
             return "{}";
         }
-    }
-
-    public String canonicalizeJsonString(String details) {
-        if (details == null || details.isBlank()) {
-            return "{}";
-        }
-        try {
-            return objectMapper.writeValueAsString(canonicalize(objectMapper.readTree(details)));
-        } catch (JsonProcessingException e) {
-            throw new IllegalStateException("Stored audit details are not valid JSON", e);
-        }
-    }
-
-    private Object canonicalize(JsonNode value) {
-        if (value.isObject()) {
-            Map<String, Object> sorted = new TreeMap<>();
-            value.fields().forEachRemaining(entry -> sorted.put(entry.getKey(), canonicalize(entry.getValue())));
-            return sorted;
-        }
-        if (value.isArray()) {
-            List<Object> values = new ArrayList<>();
-            value.forEach(item -> values.add(canonicalize(item)));
-            return values;
-        }
-        return value;
     }
 
     public static String hashIp(String ip) {

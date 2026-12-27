@@ -234,12 +234,18 @@ Returned on unexpected server-side runtime failure:
 
 ## 4. Error Code Catalogue
 
-| Error Code | HTTP Status | Meaning | Safe for End Users? | Status in Sprint 1 |
+| Error Code | HTTP Status | Meaning | Safe for End Users? | Status |
 |---|---|---|---|---|
 | `VALIDATION_FAILED` | 400 | Request validation failed (e.g. blank field, invalid format) | Yes (field errors safe) | **ACTIVE** |
 | `MALFORMED_REQUEST` | 400 | Unreadable JSON or mismatched data types | Yes | **ACTIVE** |
 | `PAGINATION_INVALID` | 400 | Page < 0 or size outside range [1, 100] or invalid sort field | Yes | **ACTIVE** |
 | `INVALID_PARENT_CHILD` | 400 | Space or entity parent does not belong to active location | Yes | **ACTIVE** |
+| `IDEMPOTENCY_KEY_REQUIRED` | 400 | A required idempotency key is missing or invalid | Yes | **ACTIVE (Sprint 2)** |
+| `INVALID_MOBILE` | 400 | Mobile number is missing or invalid | Yes | **ACTIVE (Sprint 2)** |
+| `INVALID_QUANTITY` | 400 | Requested item quantity is invalid | Yes | **ACTIVE (Sprint 2)** |
+| `OTP_EXPIRED` | 400 | Verification code has expired | Yes | **ACTIVE (Sprint 2)** |
+| `OTP_INVALID` | 400 | Verification code is invalid | Yes | **ACTIVE (Sprint 2)** |
+| `SCAN_CONTEXT_INVALID` | 400 | Scan context has expired or is invalid | Yes | **ACTIVE (Sprint 2)** |
 | `AUTH_INVALID_CREDENTIALS` | 401 | Incorrect email or password (generic message) | Yes | **ACTIVE** |
 | `AUTH_ACCOUNT_LOCKED` | 401 | Account locked due to repeated failed logins | Yes | **ACTIVE** |
 | `AUTH_TOKEN_EXPIRED` | 401 | Access JWT has passed its expiration time | Yes | **ACTIVE** |
@@ -248,15 +254,32 @@ Returned on unexpected server-side runtime failure:
 | `AUTH_TOKEN_INVALID_AUDIENCE` | 401 | Token audience does not match `venue-nexus-api` | Yes | **ACTIVE** |
 | `AUTH_TOKEN_REVOKED` | 401 | Token identifier is present on the denylist | Yes | **ACTIVE** |
 | `AUTH_REFRESH_REUSE_DETECTED` | 401 | Previously rotated refresh token presented; family revoked | Yes | **ACTIVE** |
+| `SESSION_EXPIRED` | 401 | Customer session has expired | Yes | **ACTIVE (Sprint 2)** |
+| `UNAUTHORIZED` | 401 | Authentication is required for this request | Yes | **ACTIVE** |
 | `ACCESS_DENIED` | 403 | User role does not possess required permission | Yes | **ACTIVE** |
+| `FORBIDDEN` | 403 | Access is denied | Yes | **ACTIVE** |
 | `LOCATION_SCOPE_VIOLATION` | 403 | User scope does not permit accessing this location [PROPOSED]| Yes | **ACTIVE** |
+| `SESSION_NOT_ACTIVE` | 403 | Customer session is not active | Yes | **ACTIVE (Sprint 2)** |
 | `RESOURCE_NOT_FOUND` | 404 | Entity not found, or belongs to another tenant (concealed) | Yes | **ACTIVE** |
+| `CART_NOT_FOUND` | 404 | Customer cart could not be found | Yes | **ACTIVE (Sprint 2)** |
 | `QR_NOT_FOUND` | 404 | Provided QR token hash does not match any active resource | Yes | **ACTIVE** |
+| `QR_INVALID` | 404 | QR code is invalid or does not resolve to an active resource | Yes | **ACTIVE (Sprint 2)** |
+| `SESSION_NOT_FOUND` | 404 | Customer session could not be found | Yes | **ACTIVE (Sprint 2)** |
 | `METHOD_NOT_ALLOWED` | 405 | HTTP method not supported for endpoint | Yes | **ACTIVE** |
 | `CONFLICT_DUPLICATE` | 409 | Unique constraint violated (e.g. duplicate resource code) | Yes | **ACTIVE** |
+| `ACTIVE_SESSION_EXISTS` | 409 | An active or pending session already exists for this mobile number and venue | Yes | **ACTIVE (Sprint 2)** |
+| `CART_EMPTY` | 409 | Cart has no items to submit | Yes | **ACTIVE (Sprint 2)** |
+| `INVALID_TRANSITION` | 409 | Requested session state transition is not permitted | Yes | **ACTIVE (Sprint 2)** |
+| `MENU_ITEM_UNAVAILABLE` | 409 | Menu item is currently unavailable | Yes | **ACTIVE (Sprint 2)** |
+| `ORDER_CUTOFF_PASSED` | 409 | Order changes are no longer permitted | Yes | **ACTIVE (Sprint 2)** |
+| `QR_ALREADY_ACTIVE` | 409 | An active QR identity already exists for this resource | Yes | **ACTIVE (Sprint 2)** |
+| `RESOURCE_OUT_OF_SERVICE` | 409 | Resource is out of service | Yes | **ACTIVE (Sprint 2)** |
+| `RESOURCE_UNAVAILABLE` | 409 | Resource is temporarily unavailable | Yes | **ACTIVE (Sprint 2)** |
 | `QR_REVOKED` | 410 | QR identity was previously revoked and cannot resolve | Yes | **ACTIVE** |
 | `UNSUPPORTED_MEDIA_TYPE` | 415 | Content-Type is not application/json | Yes | **ACTIVE** |
+| `OTP_RATE_LIMITED` | 429 | Too many verification attempts | Yes | **ACTIVE (Sprint 2)** |
 | `INTERNAL_ERROR` | 500 | Unexpected internal server exception (generic response) | Yes | **ACTIVE** |
+| `SMS_DELIVERY_FAILED` | 503 | Verification message could not be delivered | Yes | **ACTIVE (Sprint 2)** |
 | `PAYMENT_PROVIDER_ERROR` [CR-02]| 502 | Upstream payment gateway failed or returned error | Yes | *RESERVED (Sprint 3)* |
 | `PAYMENT_DECLINED` [CR-02] | 402 | Payment transaction declined by issuer or gateway | Yes | *RESERVED (Sprint 3)* |
 | `REFUND_NOT_PERMITTED` [CR-02] | 400 | Transaction is not in a refundable state | Yes | *RESERVED (Sprint 3)* |

@@ -278,3 +278,29 @@ Kavisharmitha is responsible for authoring the physical Flyway SQL migrations (`
    - Use `CREATE UNIQUE INDEX uq_app_user_email_lower ON app_user (LOWER(email));`
 7. **No SQL in Phase 1:**
    - Phase 1 does not commit production Flyway `.sql` migration files. All physical DDL migration scripts are owned by Phase 2.
+
+
+---
+
+## Sprint 4 — Phase 2: Database Foundation (V021–V026) & Row-Level Security
+
+### Migration Sequence (Baseline `V1–V020` -> Sprint 4 `V021–V026`)
+Sprint 3 Phase 5 occupied `V1–V020`. Per Sprint 4 TRD §3, Sprint 4 continues on the next free numbers in the approved order:
+
+| Version | File | Summary |
+|---|---|---|
+| `V021` | `V021__row_level_security.sql` | Database roles (`venue_nexus_app` non-superuser/non-owner/NOBYPASSRLS, `venue_nexus_flyway`, `venue_nexus_relay`, `venue_nexus_backup` with `BYPASSRLS`), `ENABLE` + `FORCE ROW LEVEL SECURITY` and `tenant_isolation` policies on all tenant-scoped tables in `V1–V020`, plus narrow `SECURITY DEFINER` tenant lookup functions for public routes (`lookup_tenant_by_qr_token_hash`, `lookup_tenant_by_resource_id`, `lookup_tenant_by_otp_challenge_id`, `lookup_tenant_by_session_id`, `lookup_tenant_by_payment_provider_order`). |
+| `V022` | `V022__resource_types_and_stays.sql` | Explicit `chk_resource_type` allowing `ROOM`, `resource_type_config`, `stay` (with `uq_active_stay_per_room` partial unique index `WHERE status = 'ACTIVE'`), `location_setting.assignment_rule` (`LEAST_LOADED \| ROUND_ROBIN`), `customer_session` (`stay_id`, `session_kind`), `lookup_tenant_by_stay_id`, and forced RLS + grants. |
+| `V023` | `V023__service_catalog_and_requests.sql` | `request_type` (`UNIQUE (venue_id, code)`), `service_request` (`@Version`, `UNIQUE (session_id, idempotency_key)`, `idx_request_queue`), `request_history`, `staff_availability`, `stay_charge`, and forced RLS + grants. |
+| `V024` | `V024__automation_rules_and_runs.sql` | `automation_rule` (`@Version`, `trigger_event`, `action_type`), `automation_run` (`UNIQUE (rule_id, source_event_id)`), and forced RLS + grants. |
+| `V025` | `V025__daily_metrics_and_feedback.sql` | `daily_metric` (`PRIMARY KEY (tenant_id, venue_id, day, metric)`), `metric_event_applied` (`PRIMARY KEY (tenant_id, source_event_id)`), `feedback` (`UNIQUE (session_id)`, `rating BETWEEN 1 AND 5`), and forced RLS + grants. |
+| `V026` | `V026__retention_setting.sql` | `retention_setting` (`otp_days=7`, `session_pii_days=90`, `feedback_days=365`), always applied in every environment, with forced RLS + grants. |
+
+### Row-Level Security Policy Contract
+- Session GUCs: `app.tenant_id` (UUID) and `app.role` (`PLATFORM` bypasses tenant filter for platform operations), set transaction-locally via `set_config(name, value, true)` so pooled connections never leak context.
+- Policy expression: `tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid OR NULLIF(current_setting('app.role', true), '') = 'PLATFORM'`.
+- Non-tenant tables explicitly excluded from RLS: `tenant`, `refresh_token`, `resource_qr`, `audit_chain`, `idempotency_record`, `webhook_event`, `flyway_schema_history`.
+
+### Hotel Demo Seed Data
+- File: `backend/src/main/resources/db/seed/demo-hotel-seed.sql` (idempotent `ON CONFLICT DO NOTHING`).
+- Seeds hotel tenant `Azure Palms Hotel`, `ROOM` resource type config, rooms (`RM-101`, `RM-102`, `RM-204`), departments (`Housekeeping`, `Maintenance`, `Room service`, `Amenities`), `staff_department` rows, `request_type` rows with SLA `30`, `60`, `30`, `20` minutes, sample `stay`, and `retention_setting`.

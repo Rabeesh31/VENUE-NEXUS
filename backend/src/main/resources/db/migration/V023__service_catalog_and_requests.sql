@@ -99,6 +99,26 @@ CREATE TABLE staff_availability (
         REFERENCES app_user (tenant_id, id) ON DELETE CASCADE
 );
 
+-- Ensure staff_department exists (present in Sprint 3 V011, may be absent on develop-integration)
+CREATE TABLE IF NOT EXISTS staff_department (
+    tenant_id UUID NOT NULL REFERENCES tenant(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES app_user(id) ON DELETE CASCADE,
+    department VARCHAR(40) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (tenant_id, user_id, department)
+);
+CREATE INDEX IF NOT EXISTS idx_staff_department_tenant_dept
+    ON staff_department (tenant_id, department);
+ALTER TABLE staff_department ENABLE ROW LEVEL SECURITY;
+ALTER TABLE staff_department FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON staff_department;
+CREATE POLICY tenant_isolation ON staff_department
+    USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid OR NULLIF(current_setting('app.role', true), '') = 'PLATFORM')
+    WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid OR NULLIF(current_setting('app.role', true), '') = 'PLATFORM');
+GRANT SELECT, INSERT, UPDATE, DELETE ON staff_department TO venue_nexus_app;
+GRANT SELECT ON staff_department TO venue_nexus_readonly, venue_nexus_backup;
+GRANT SELECT, INSERT, UPDATE ON staff_department TO venue_nexus_relay;
+
 -- 5. Table: stay_charge (could-have)
 CREATE TABLE stay_charge (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

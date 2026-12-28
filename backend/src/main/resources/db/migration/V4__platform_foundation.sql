@@ -20,7 +20,7 @@ CREATE TABLE audit_chain (
 CREATE TABLE audit_log (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID REFERENCES tenant(id) ON DELETE SET NULL,
-    user_id REFERENCES app_user(id) ON DELETE SET NULL,
+    user_id UUID REFERENCES app_user(id) ON DELETE SET NULL,
     sequence BIGINT NOT NULL,
     event_type VARCHAR(100) NOT NULL,
     outcome VARCHAR(50) NOT NULL CHECK (outcome IN ('SUCCESS', 'FAILURE', 'DENIED')),

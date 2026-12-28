@@ -90,6 +90,7 @@ DECLARE
         'resource',
         'audit_log',
         'outbox_event',
+        'qr_credential',
         'otp_challenge',
         'customer_session',
         'menu_item',
@@ -117,17 +118,19 @@ DECLARE
     ];
 BEGIN
     FOREACH tbl IN ARRAY tenant_tables LOOP
-        EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', tbl);
-        EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', tbl);
-        EXECUTE format('DROP POLICY IF EXISTS tenant_isolation ON %I', tbl);
-        EXECUTE format(
-            'CREATE POLICY tenant_isolation ON %I ' ||
-            'USING (tenant_id = NULLIF(current_setting(''app.tenant_id'', true), '''')::uuid ' ||
-            'OR NULLIF(current_setting(''app.role'', true), '''') = ''PLATFORM'') ' ||
-            'WITH CHECK (tenant_id = NULLIF(current_setting(''app.tenant_id'', true), '''')::uuid ' ||
-            'OR NULLIF(current_setting(''app.role'', true), '''') = ''PLATFORM'')',
-            tbl
-        );
+        IF to_regclass(format('public.%I', tbl)) IS NOT NULL THEN
+            EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', tbl);
+            EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', tbl);
+            EXECUTE format('DROP POLICY IF EXISTS tenant_isolation ON %I', tbl);
+            EXECUTE format(
+                'CREATE POLICY tenant_isolation ON %I ' ||
+                'USING (tenant_id = NULLIF(current_setting(''app.tenant_id'', true), '''')::uuid ' ||
+                'OR NULLIF(current_setting(''app.role'', true), '''') = ''PLATFORM'') ' ||
+                'WITH CHECK (tenant_id = NULLIF(current_setting(''app.tenant_id'', true), '''')::uuid ' ||
+                'OR NULLIF(current_setting(''app.role'', true), '''') = ''PLATFORM'')',
+                tbl
+            );
+        END IF;
     END LOOP;
 END
 $$;
@@ -192,16 +195,22 @@ $$;
 
 CREATE OR REPLACE FUNCTION lookup_tenant_by_payment_provider_order(p_provider VARCHAR, p_provider_order_id VARCHAR)
 RETURNS UUID
-LANGUAGE sql
+LANGUAGE plpgsql
 STABLE
 SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
-    SELECT p.tenant_id
-    FROM payment p
-    WHERE p.provider = p_provider
-      AND p.provider_order_id = p_provider_order_id
-    LIMIT 1;
+DECLARE
+    v_tenant_id UUID;
+BEGIN
+    IF to_regclass('public.payment') IS NULL THEN
+        RETURN NULL;
+    END IF;
+    EXECUTE 'SELECT tenant_id FROM payment WHERE provider = $1 AND provider_order_id = $2 LIMIT 1'
+        INTO v_tenant_id
+        USING p_provider, p_provider_order_id;
+    RETURN v_tenant_id;
+END;
 $$;
 
 REVOKE ALL ON FUNCTION lookup_tenant_by_qr_token_hash(VARCHAR) FROM PUBLIC;

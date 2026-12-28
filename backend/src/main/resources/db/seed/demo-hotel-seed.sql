@@ -15,9 +15,9 @@ INSERT INTO organisation (id, tenant_id, name, status)
 VALUES ('44444444-4444-4444-4444-444444444402', '44444444-4444-4444-4444-444444444401', 'Azure Palms Hospitality', 'ACTIVE')
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO location (id, tenant_id, organisation_id, name, location_code, timezone, currency, config)
+INSERT INTO location (id, tenant_id, organisation_id, name, timezone, currency, config)
 VALUES ('44444444-4444-4444-4444-444444444403', '44444444-4444-4444-4444-444444444401', '44444444-4444-4444-4444-444444444402',
-        'Azure Palms Resort - Goa', 'AZPGOA', 'Asia/Kolkata', 'INR', '{}')
+        'Azure Palms Resort - Goa', 'Asia/Kolkata', 'INR', '{}')
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO resource_type_config (tenant_id, resource_type, enabled, capabilities)

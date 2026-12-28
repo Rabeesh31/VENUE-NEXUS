@@ -7,6 +7,24 @@
 -- Enables forced RLS and tenant_isolation policies on new tenant tables.
 -- ============================================================================
 
+-- 0. Ensure composite candidate keys exist (present in Sprint 3 V019, may be absent on develop-integration)
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'uq_location_tenant_id') THEN
+        ALTER TABLE location ADD CONSTRAINT uq_location_tenant_id UNIQUE (tenant_id, id);
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'uq_resource_tenant_location_id') THEN
+        ALTER TABLE resource ADD CONSTRAINT uq_resource_tenant_location_id UNIQUE (tenant_id, location_id, id);
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'uq_app_user_tenant_id') THEN
+        ALTER TABLE app_user ADD CONSTRAINT uq_app_user_tenant_id UNIQUE (tenant_id, id);
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'uq_session_tenant_venue_id') THEN
+        ALTER TABLE customer_session ADD CONSTRAINT uq_session_tenant_venue_id UNIQUE (tenant_id, venue_id, id);
+    END IF;
+END
+$$;
+
 -- 1. Day 12 constraint verification: explicitly allow ROOM in resource.resource_type
 ALTER TABLE resource DROP CONSTRAINT IF EXISTS chk_resource_type;
 ALTER TABLE resource
@@ -60,10 +78,44 @@ CREATE UNIQUE INDEX uq_active_stay_per_room
 CREATE INDEX idx_stay_tenant_venue_status
     ON stay (tenant_id, venue_id, status, check_out_at);
 
--- 4. Extend location_setting with assignment_rule
-ALTER TABLE location_setting
-    ADD COLUMN assignment_rule VARCHAR(12) NOT NULL DEFAULT 'LEAST_LOADED'
-        CHECK (assignment_rule IN ('LEAST_LOADED', 'ROUND_ROBIN'));
+-- 4. Ensure location_setting exists and has assignment_rule
+CREATE TABLE IF NOT EXISTS location_setting (
+    tenant_id UUID NOT NULL REFERENCES tenant(id) ON DELETE CASCADE,
+    location_id UUID NOT NULL REFERENCES location(id) ON DELETE CASCADE,
+    payment_mode VARCHAR(20) NOT NULL DEFAULT 'PAY_ANY_TIME' CHECK (
+        payment_mode IN ('PAY_ANY_TIME', 'PAY_BEFORE_ACCEPT')
+    ),
+    offline_settlement_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+    auto_logout_trigger VARCHAR(24) NOT NULL DEFAULT 'TRANSACTION_COMPLETE' CHECK (
+        auto_logout_trigger IN ('TRANSACTION_COMPLETE', 'ORDER_PLACED')
+    ),
+    refund_window_days INT NOT NULL DEFAULT 7 CHECK (refund_window_days BETWEEN 0 AND 90),
+    order_cutoff_rule VARCHAR(24) NOT NULL DEFAULT 'UNTIL_ACCEPTED' CHECK (
+        order_cutoff_rule IN ('UNTIL_ACCEPTED', 'UNTIL_PREPARING', 'NONE')
+    ),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (tenant_id, location_id)
+);
+
+ALTER TABLE location_setting ENABLE ROW LEVEL SECURITY;
+ALTER TABLE location_setting FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON location_setting;
+CREATE POLICY tenant_isolation ON location_setting
+    USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid OR NULLIF(current_setting('app.role', true), '') = 'PLATFORM')
+    WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid OR NULLIF(current_setting('app.role', true), '') = 'PLATFORM');
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'location_setting' AND column_name = 'assignment_rule'
+    ) THEN
+        ALTER TABLE location_setting
+            ADD COLUMN assignment_rule VARCHAR(12) NOT NULL DEFAULT 'LEAST_LOADED'
+                CHECK (assignment_rule IN ('LEAST_LOADED', 'ROUND_ROBIN'));
+    END IF;
+END
+$$;
 
 -- 5. Extend customer_session for hotel STAY sessions while preserving GUEST_TABLE sessions
 ALTER TABLE customer_session

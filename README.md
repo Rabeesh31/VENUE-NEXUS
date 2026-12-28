@@ -121,11 +121,13 @@ npm run build
 
 ## Integration status
 
-The completed Phase 7 UI is integrated into `frontend/` and calls the Sprint 1
-backend endpoints for authentication, organisations, locations, spaces,
-departments, resources, tenants, and QR management. See
-[`docs/INTEGRATION_REPORT.md`](docs/INTEGRATION_REPORT.md) for the verified
-endpoint mapping, test results, and remaining backend limitations.
+The integrated app keeps Sprint 1 login and dashboard as its primary UI.
+Sprint 2 staff operations are available in the role-based workspace navigation
+and use the shared authenticated API client. The customer portal demo is
+available from the workspace only in test/mock mode; customer QR/OTP onboarding
+screens are not included. See
+[`docs/INTEGRATION_REPORT.md`](docs/INTEGRATION_REPORT.md) for endpoint
+mapping, validation results, and remaining backend limitations.
 Tenant administrators and venue managers can also use the Staff Management
 page to create, deactivate, and reactivate real backend staff accounts. There
 is no public self-registration flow.

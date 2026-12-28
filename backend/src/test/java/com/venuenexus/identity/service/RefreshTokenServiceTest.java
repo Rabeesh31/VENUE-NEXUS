@@ -65,13 +65,7 @@ class RefreshTokenServiceTest {
         testClock = new MutableClock(BASE_TIME);
         tenantStatusService = new DefaultTenantStatusService();
         lenient().when(staffJwtService.getAccessTtl()).thenReturn(Duration.ofMinutes(15));
-        lenient().when(refreshTokenRepository.save(any(RefreshToken.class))).thenAnswer(inv -> {
-            RefreshToken token = inv.getArgument(0);
-            if (token.getId() == null) {
-                token.setId(UUID.randomUUID());
-            }
-            return token;
-        });
+        lenient().when(refreshTokenRepository.save(any(RefreshToken.class))).thenAnswer(inv -> inv.getArgument(0));
 
         refreshTokenService = new RefreshTokenService(
                 refreshTokenRepository,

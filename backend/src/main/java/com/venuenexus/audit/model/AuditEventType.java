@@ -17,6 +17,17 @@ public enum AuditEventType {
     TENANT_CREATED(true, "New tenant provisioned."),
     QR_ISSUED(true, "QR identity issued for a resource."),
     QR_REISSUED(true, "QR identity revoked and reissued atomically."),
+    OTP_REQUESTED(false, "Customer requested an SMS verification code."),
+    OTP_DELIVERY_FAILED(false, "SMS verification code delivery failed."),
+    OTP_EXPIRED(false, "Customer verification code expired."),
+    OTP_LOCKED(false, "Customer verification code challenge was locked."),
+    OTP_VERIFY_FAILED(false, "Customer verification code did not match."),
+    OTP_QR_REVOKED(false, "Verification was rejected because its QR credential was revoked."),
+    OTP_VERIFIED(false, "Customer verification code was accepted."),
+    SESSION_PENDING(false, "Verified customer session is pending staff confirmation."),
+    SESSION_ACTIVATED(false, "Customer session was activated by staff."),
+    SESSION_REJECTED(false, "Customer session was rejected by staff."),
+    SESSION_REVOKED(false, "Customer session was revoked."),
 
     // --- Reserved Events (CR-02, CR-03, CR-04/05 for Sprints 2-4) ---
     PAYMENT_SUCCEEDED(false, "Payment transaction captured successfully."),

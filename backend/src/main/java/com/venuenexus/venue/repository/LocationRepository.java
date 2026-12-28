@@ -21,16 +21,8 @@ public interface LocationRepository extends TenantScopedRepository<Location, UUI
 
     Page<Location> findByTenantIdAndOrganisationId(UUID tenantId, UUID organisationId, Pageable pageable);
 
-    @Query("""
-        SELECT l FROM Location l
-        WHERE l.tenantId = :tenantId
-          AND (:organisationId IS NULL OR l.organisationId = :organisationId)
-          AND (:locationId IS NULL OR l.id = :locationId)
-        """)
-    Page<Location> searchLocations(
+    @Query("SELECT l.id FROM Location l WHERE l.tenantId = :tenantId AND l.organisationId = :organisationId")
+    java.util.List<UUID> findIdsByTenantIdAndOrganisationId(
             @Param("tenantId") UUID tenantId,
-            @Param("organisationId") UUID organisationId,
-            @Param("locationId") UUID locationId,
-            Pageable pageable
-    );
+            @Param("organisationId") UUID organisationId);
 }

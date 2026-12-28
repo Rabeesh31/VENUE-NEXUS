@@ -2,9 +2,13 @@
 
 ## Scope
 
-The completed Phase 7 React UI from `venue-nexus-phase7-light-ui` is integrated
-into the backend repository's `frontend/` workspace. Existing Spring Boot
-backend modules, migrations, tests, and infrastructure files were preserved.
+The Sprint 1 and Sprint 2 React experiences are integrated into the backend
+repository's `frontend/` workspace. Sprint 1 login and dashboard remain the
+primary application shell; venue staff can reach guest check-ins, tables/QR,
+and menu catalogue from the single **Venue Operations** destination. Scanning
+a customer QR opens the integrated customer check-in at `/t/{qrToken}`.
+Existing Spring Boot backend modules, migrations, tests, and infrastructure
+files were preserved.
 
 ## Integration changes
 
@@ -17,12 +21,15 @@ backend modules, migrations, tests, and infrastructure files were preserved.
 - Added explicit network and API error propagation with trace IDs.
 - Sends the backend refresh token during logout so the backend can revoke the
   refresh family and access-token denylist entry.
-- Removed the UI's in-memory mock fallback and demo credentials.
+- Kept Sprint 1 authentication and API data live-only; Sprint 2 mock data is
+  opt-in for tests and the customer demo, not used as a fallback for backend
+  failures.
 - Normalised the backend `UserSummaryDto` (`displayName`/`role`) to the UI's
   `name`/`roles` shape.
 - Changed tenant status actions to the backend's `/suspend` and `/reactivate`
   endpoints.
-- Set backend CORS defaults to `http://localhost:5173`.
+- Set backend CORS defaults for both `http://localhost:5173` and
+  `http://127.0.0.1:5173`.
 - Fixed Flyway V4's missing SQL type for `audit_log.user_id`.
 - Fixed the self-referencing `PUBLIC_BASE_URL` Spring placeholder by using
   the namespaced `venuenexus.qr.public-base-url` property.
@@ -43,6 +50,29 @@ backend modules, migrations, tests, and infrastructure files were preserved.
 | Resources | `/api/v1/resources` and `/bulk` |
 | QR lifecycle | `/api/v1/resources/{id}/qr`, `/reissue`, `/revoke` |
 | Tenants | `/api/v1/tenants`, `/suspend`, `/reactivate` |
+| Public QR resolution | `POST /api/v1/public/qr/resolve` |
+| Customer OTP | `POST /api/v1/customer/otp/request`, `/verify` |
+| Staff pending sessions | `GET /api/v1/staff/sessions/pending?venueId=...`, `/{sessionId}/confirm`, `/{sessionId}/reject` |
+| Sprint 2 venue resources and QR | `/api/v1/staff/resources`, `/api/v1/staff/resources/{resourceId}/qr*` |
+| Sprint 2 catalogue | `/api/v1/staff/menu-items` and per-venue menu item routes |
+| Customer session, menu, cart, orders | `/api/v1/customer/session`, `/menu`, `/cart`, `/orders` |
+
+Sprint 2 real API calls share the Sprint 1 authenticated client, including
+bearer-token attachment, refresh-on-401, logout, and API error handling.
+The customer check-in screen accepts the token from `/t/{qrToken}`, resolves
+it, requests OTP, and opens the menu after verification. The local profile
+uses a mock SMS sender and exposes a development-only OTP hint; production
+SMS delivery was not validated. The optional pre-seeded customer demo remains
+available in test/mock mode.
+New Sprint 2 QR credentials use `NEXUS_QR_BASE_URL` (default
+`http://localhost:5173`) so their `/t/{qrToken}` links open the customer UI.
+An already-running backend must be restarted to load this setting.
+
+The embedded staff portal now exposes all three operation screens as tabs
+inside the same authenticated workspace: **Guest Check-ins**, **Tables & QR**,
+and **Menu Catalogue**. The previously missing pending-session list route was
+added and smoke-tested against the live local backend; it returned HTTP 200
+with `[]` for the demo venue, which had no pending sessions.
 
 The backend has no `/api/v1/auth/me` or `/api/v1/locations/active` endpoint.
 The frontend therefore restores the locally stored authenticated profile and
@@ -51,9 +81,9 @@ keeps the selected location as UI state instead of inventing those routes.
 ## Validation
 
 - Frontend production build: **passed** with `npm run build`.
-- Mock/stale route scan: **passed**; no demo accounts, mock store, offline
-  fallback, `/auth/me`, or `/locations/active` references remain in frontend
-  source.
+- Production API behavior: **live-only**; the mock backend is opt-in for tests
+  and the customer demo, and is not an automatic fallback for backend errors.
+  The frontend does not depend on `/auth/me` or `/locations/active`.
 - Backend runtime with Java 21: **passed** using a portable Temurin 21
   runtime. Flyway migrations V1-V4 completed successfully.
 - PostgreSQL 16 and Redis 7: **passed** in Docker; both containers reported
@@ -68,11 +98,16 @@ keeps the selected location as UI state instead of inventing those routes.
   correctly returned HTTP 403 for the `TENANT_ADMIN` account.
 - Browser login and dashboard rendering: **passed** against the live backend.
   The visible navigation pages loaded without a frontend runtime error.
+- Pending-session list: **passed** against the live backend with a valid
+  `venueId`; it returned HTTP 200 and an empty list for the demo venue.
+- Customer QR deep link: **passed** in the live frontend at `/t/{qrToken}`;
+  it opened Customer QR Check-In and prefilled the token. A valid issued QR
+  token was not used for a complete live customer flow.
 - Live persisted QR lifecycle: **passed** for resource
   `6a414d5c-9e1e-4f8c-97c2-9ef9453d60c6`; issue returned version 1 with URL,
   SVG, and PNG output, reissue returned version 2, and revoke returned
-  `REVOKED`. The backend does not expose a public QR resolution route; that
-  endpoint is explicitly reserved for Sprint 2.
+  `REVOKED`. The public QR resolve controller and customer OTP endpoints are
+  present; a complete live QR-to-order scenario was not exercised.
 - PostgreSQL audit persistence: **passed** after fixing audit-store bean
   selection. The application previously allowed the in-memory fallback to win
   because conditional bean evaluation occurred before the datasource was
@@ -99,6 +134,11 @@ keeps the selected location as UI state instead of inventing those routes.
 - Targeted `AuditLogServiceTest`: **passed** after the audit-store
   configuration change. The dedicated Testcontainers audit suite also passes.
 - Final frontend production build: **passed** with `npm run build`.
+- Integrated frontend suite: **passed** with 14 tests across the shell,
+  staff screens, QR deep-link entry, and customer flow.
+- Complete backend Maven suite: **passed** with 235 tests; 11 were skipped.
+- Current local backend health: **passed** (`/actuator/health` returned
+  HTTP 200); browser CORS preflight passed for `http://127.0.0.1:5173`.
 - Final backend verification: **passed** with `mvnw.cmd test`; 212 tests
   passed, 0 failed, 0 errored, and 0 skipped.
 - CI workflow: **defined** in `.github/workflows/ci.yml` for Java 21 backend
@@ -113,22 +153,26 @@ keeps the selected location as UI state instead of inventing those routes.
 
 ## Missing or incomplete backend work
 
-The handoff items remain outside this integration:
+The following items remain incomplete or not verified end-to-end:
 
 1. MinIO is listed as required local infrastructure by TRD section 5.3, but
    it was not started because Docker Hub rejects the pinned
    `minio/minio:RELEASE.2024-05-28T17-19-04Z` manifest and the corresponding
    Quay manifest is unavailable without authentication. The configured image
    source is no longer anonymously pullable; no verified compatible anonymous
-   replacement source was found. No MinIO/S3 client or upload,
-   retrieval, or deletion operation is implemented in the current backend,
-   so object-storage functionality could not be exercised.
-2. Staff Management is now available in the frontend for tenant admins and
+   replacement source was found. The backend now contains a MinIO object-store
+   adapter and local provider, but neither was exercised against a running
+   MinIO service in this integration.
+2. Staff Management is available in the frontend for tenant admins and
    venue managers. Real list, create, deactivate, and reactivate operations
    were exercised against `/api/v1/users`.
 3. Postman collection handoff is complete; fixture-dependent scenarios remain
    not tested.
-4. Sprint 2 public QR resolution, customer identity/OTP, outbox worker, and
-   idempotency filter.
+4. Public QR resolution, OTP request/verification, order idempotency, session
+   activity tracking, and the outbox relay are implemented in source. Their
+   full live workflow (including a broker-backed event delivery and QR-to-order
+   customer journey) was not verified here.
+5. Keycloak MFA and the separate Flutter staff app are not integrated into the
+   current React workspace or its live web demo.
 
-No frontend mock implementation was added for these missing capabilities.
+No live-demo claim is made for capabilities listed above as unverified.

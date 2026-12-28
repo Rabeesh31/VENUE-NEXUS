@@ -16,5 +16,16 @@ public enum StaffRole {
         }
         return StaffRole.valueOf(role.trim().toUpperCase());
     }
+
+    public static java.util.Optional<StaffRole> fromClaim(String role) {
+        if (role == null || role.isBlank()) {
+            return java.util.Optional.empty();
+        }
+        try {
+            return java.util.Optional.of(valueOf(role.trim().toUpperCase()));
+        } catch (IllegalArgumentException ex) {
+            return java.util.Optional.empty();
+        }
+    }
 }
 

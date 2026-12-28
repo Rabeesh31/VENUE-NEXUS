@@ -82,20 +82,30 @@ public class LocationManagementService {
             scopeEnforcer.assertCanAccess(organisationId, null);
         }
 
+        Page<Location> page;
+        if (organisationId != null) {
+            page = locationRepository.findByTenantIdAndOrganisationId(tenantId, organisationId, pageable);
+        } else {
+            page = locationRepository.findAllByTenantId(tenantId, pageable);
+        }
+
         var restrictedLoc = scopeEnforcer.restrictedLocationId();
         var restrictedOrg = scopeEnforcer.restrictedOrganisationId();
 
-        UUID effectiveLocationId = restrictedLoc.orElse(null);
-        UUID effectiveOrganisationId = restrictedOrg.orElse(organisationId);
+        var filtered = page.getContent().stream()
+                .filter(loc -> {
+                    if (restrictedOrg.isPresent() && !loc.getOrganisationId().equals(restrictedOrg.get())) {
+                        return false;
+                    }
+                    if (restrictedLoc.isPresent() && !loc.getId().equals(restrictedLoc.get())) {
+                        return false;
+                    }
+                    return true;
+                })
+                .map(this::mapToResponse)
+                .toList();
 
-        Page<Location> page = locationRepository.searchLocations(
-                tenantId,
-                effectiveOrganisationId,
-                effectiveLocationId,
-                pageable
-        );
-
-        return PageResponse.from(page.map(this::mapToResponse));
+        return PageResponse.of(filtered, page.getNumber(), page.getSize(), filtered.size());
     }
 
     @Transactional

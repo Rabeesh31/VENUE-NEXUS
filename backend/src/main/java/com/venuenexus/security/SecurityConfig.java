@@ -8,12 +8,10 @@ import com.venuenexus.security.handler.JsonAccessDeniedHandler;
 import com.venuenexus.security.handler.JsonAuthenticationEntryPoint;
 import com.venuenexus.security.jwt.StaffJwtService;
 import com.venuenexus.security.metrics.AuthMetricsService;
-import com.venuenexus.security.jwt.CurrentStaffTokenValidator;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -52,11 +50,8 @@ public class SecurityConfig {
     @Value("${security.password.bcrypt-strength:12}")
     private int bcryptStrength = 12;
 
-    @Value("${security.cors.allowed-origins:http://localhost:3000}")
+    @Value("${security.cors.allowed-origins:http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173}")
     private String allowedOrigins;
-
-    @Value("${spring.profiles.active:prod}")
-    private String activeProfile;
 
     /**
      * Shared BCrypt password encoder for staff authentication and staff creation.
@@ -101,10 +96,8 @@ public class SecurityConfig {
             TokenDenylist tokenDenylist,
             JsonAuthenticationEntryPoint authenticationEntryPoint,
             AuthMetricsService authMetricsService,
-            AuditLogService auditLogService,
-            ObjectProvider<CurrentStaffTokenValidator> currentStaffTokenValidator) {
-        return new StaffJwtFilter(staffJwtService, tokenDenylist, authenticationEntryPoint, authMetricsService, auditLogService,
-                currentStaffTokenValidator.getIfAvailable());
+            AuditLogService auditLogService) {
+        return new StaffJwtFilter(staffJwtService, tokenDenylist, authenticationEntryPoint, authMetricsService, auditLogService);
     }
 
     @Bean
@@ -133,24 +126,14 @@ public class SecurityConfig {
                         .authenticationEntryPoint(authenticationEntryPoint)
                         .accessDeniedHandler(accessDeniedHandler)
                 )
-                .headers(headers -> {
-                    headers.contentSecurityPolicy(csp -> csp.policyDirectives(
-                            "default-src 'self'; object-src 'none'; frame-ancestors 'none'"));
-                    if (!"local".equalsIgnoreCase(activeProfile)) {
-                        headers.httpStrictTransportSecurity(hsts -> hsts
-                                .includeSubDomains(true)
-                                .maxAgeInSeconds(31536000));
-                    }
-                })
-                .authorizeHttpRequests(auth -> {
-                    auth.requestMatchers("/api/v1/auth/login", "/api/v1/auth/refresh").permitAll()
-                            .requestMatchers("/actuator/health").permitAll();
-                    if ("local".equalsIgnoreCase(activeProfile) || "test".equalsIgnoreCase(activeProfile)) {
-                        auth.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll();
-                    }
-                    auth.requestMatchers("/api/v1/**", "/test/**").authenticated()
-                            .anyRequest().denyAll(); // Strict deny-by-default!
-                })
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/v1/auth/login", "/api/v1/auth/refresh").permitAll()
+                        .requestMatchers("/api/v1/public/qr/**").permitAll()
+                        .requestMatchers("/actuator/health").permitAll()
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        .requestMatchers("/api/v1/**", "/test/**").authenticated()
+                        .anyRequest().denyAll() // Strict deny-by-default!
+                )
                 .addFilterBefore(staffJwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

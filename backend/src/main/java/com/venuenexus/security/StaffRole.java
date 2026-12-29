@@ -10,6 +10,10 @@ public enum StaffRole {
     SUPERVISOR,
     STAFF;
 
+    public static java.util.Optional<StaffRole> fromClaim(String value) {
+        return java.util.Arrays.stream(values()).filter(role -> role.name().equals(value)).findFirst();
+    }
+
     public static StaffRole fromString(String role) {
         if (role == null) {
             return null;

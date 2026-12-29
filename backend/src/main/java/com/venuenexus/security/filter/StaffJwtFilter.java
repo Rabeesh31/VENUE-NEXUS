@@ -89,6 +89,16 @@ public class StaffJwtFilter extends OncePerRequestFilter {
         this(staffJwtService, tokenDenylist, authenticationEntryPoint, null, null, null);
     }
 
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private com.venuenexus.security.HotelStaffVerifier keycloak;
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getServletPath();
+        if(path==null || path.isEmpty()) path=request.getRequestURI().substring(request.getContextPath().length());
+        return path != null && (path.equals("/api/v1/customer") || path.startsWith("/api/v1/customer/"));
+    }
+
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
@@ -108,6 +118,22 @@ public class StaffJwtFilter extends OncePerRequestFilter {
 
         String rawToken = authHeader.substring(BEARER_PREFIX.length()).trim();
 
+        String path=request.getRequestURI().substring(request.getContextPath().length());
+        if(keycloak!=null && keycloak.handles(path)) {
+            try {
+                try { keycloak.authenticate(rawToken,path,request.getMethod()); }
+                catch (org.springframework.security.oauth2.jwt.JwtException | IllegalArgumentException ex) {
+                    authenticationEntryPoint.commence(request,response,
+                        new org.springframework.security.authentication.BadCredentialsException("Invalid staff token"));
+                    return;
+                }
+                filterChain.doFilter(request,response);
+            } finally {
+                com.venuenexus.security.ScopeContext.clear();
+                clearAllContexts();
+            }
+            return;
+        }
         StaffTokenClaims claims = null;
         try {
             // 1. Cryptographically parse and validate token claims and algorithm pinning

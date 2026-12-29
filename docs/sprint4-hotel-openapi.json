@@ -1,0 +1,2490 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Venue Nexus • Sprint 4 hotel API (Phase 4 draft)",
+    "version": "4.0.0"
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "paths": {
+    "/staff/stays": {
+      "post": {
+        "summary": "Create stay and display code once",
+        "parameters": [
+          {
+            "name": "venueId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "stayId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "stayCode": {
+                      "type": "string"
+                    },
+                    "roomName": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "stayId",
+                    "stayCode",
+                    "roomName"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "resourceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "guestName": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "bookingRef": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "checkInAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "checkOutAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "resourceId",
+                  "guestName",
+                  "checkInAt",
+                  "checkOutAt"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Reception list",
+        "parameters": [
+          {
+            "name": "venueId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "in": "query"
+          },
+          {
+            "name": "status",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "stayId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "roomName": {
+                        "type": "string"
+                      },
+                      "guestName": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "checkInAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "checkOutAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    },
+                    "required": [
+                      "stayId",
+                      "roomName",
+                      "guestName",
+                      "status",
+                      "checkInAt",
+                      "checkOutAt"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        }
+      }
+    },
+    "/staff/stays/{id}/end": {
+      "post": {
+        "summary": "End stay and revoke sessions",
+        "parameters": [
+          {
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "in": "path"
+          },
+          {
+            "name": "venueId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        }
+      }
+    },
+    "/staff/resource-types": {
+      "get": {
+        "summary": "List resource capabilities",
+        "parameters": [
+          {
+            "name": "venueId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "resourceType": {
+                        "type": "string",
+                        "maxLength": 24
+                      },
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "capabilities": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "required": [
+                      "resourceType",
+                      "enabled",
+                      "capabilities"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        }
+      },
+      "put": {
+        "summary": "Set tenant capabilities",
+        "parameters": [
+          {
+            "name": "venueId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "resourceType": {
+                    "type": "string",
+                    "maxLength": 24
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "capabilities": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "required": [
+                  "resourceType",
+                  "enabled",
+                  "capabilities"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/request-types": {
+      "get": {
+        "summary": "List all request types",
+        "parameters": [
+          {
+            "name": "venueId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "requestTypeId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "code": {
+                        "type": "string",
+                        "maxLength": 24
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 60
+                      },
+                      "department": {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      "slaMinutes": {
+                        "type": "integer"
+                      },
+                      "active": {
+                        "type": "boolean"
+                      },
+                      "sortOrder": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "requestTypeId",
+                      "code",
+                      "name",
+                      "department",
+                      "slaMinutes",
+                      "active"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create type",
+        "parameters": [
+          {
+            "name": "venueId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "requestTypeId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "requestTypeId"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "maxLength": 24
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "department": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "slaMinutes": {
+                    "type": "integer"
+                  },
+                  "active": {
+                    "type": "boolean"
+                  },
+                  "sortOrder": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "code",
+                  "name",
+                  "department",
+                  "slaMinutes",
+                  "active"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Update type",
+        "parameters": [
+          {
+            "name": "venueId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "requestTypeId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "code": {
+                    "type": "string",
+                    "maxLength": 24
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "department": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "slaMinutes": {
+                    "type": "integer"
+                  },
+                  "active": {
+                    "type": "boolean"
+                  },
+                  "sortOrder": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "requestTypeId",
+                  "code",
+                  "name",
+                  "department",
+                  "slaMinutes",
+                  "active"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customer/service-catalog": {
+      "get": {
+        "summary": "List enabled services",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "requestTypeId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "code": {
+                        "type": "string",
+                        "maxLength": 24
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 60
+                      },
+                      "department": {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      "slaMinutes": {
+                        "type": "integer"
+                      },
+                      "active": {
+                        "type": "boolean"
+                      },
+                      "sortOrder": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "requestTypeId",
+                      "code",
+                      "name",
+                      "department",
+                      "slaMinutes",
+                      "active"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        }
+      }
+    },
+    "/customer/requests": {
+      "post": {
+        "summary": "Place a service request",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "required": true,
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "typeName": {
+                      "type": "string"
+                    },
+                    "dueAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "slaBreached": {
+                      "type": "boolean"
+                    },
+                    "assignedTeam": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "doneAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "status": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    },
+                    "cancellationReason": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "STAY_ENDED for a system checkout, cancel for a guest cancellation."
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "status",
+                    "typeName",
+                    "dueAt",
+                    "version",
+                    "slaBreached",
+                    "assignedTeam"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "requestTypeId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "requestTypeId"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Session requests",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "requestId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "typeName": {
+                        "type": "string"
+                      },
+                      "dueAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "version": {
+                        "type": "integer"
+                      },
+                      "slaBreached": {
+                        "type": "boolean"
+                      },
+                      "assignedTeam": {
+                        "type": "string"
+                      },
+                      "note": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "doneAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                      },
+                      "cancellationReason": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "STAY_ENDED for a system checkout, cancel for a guest cancellation."
+                      }
+                    },
+                    "required": [
+                      "requestId",
+                      "status",
+                      "typeName",
+                      "dueAt",
+                      "version",
+                      "slaBreached",
+                      "assignedTeam"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        }
+      }
+    },
+    "/customer/requests/{id}": {
+      "get": {
+        "summary": "Session request with history",
+        "parameters": [
+          {
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "typeName": {
+                      "type": "string"
+                    },
+                    "dueAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "slaBreached": {
+                      "type": "boolean"
+                    },
+                    "assignedTeam": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "doneAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "status": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    },
+                    "cancellationReason": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "STAY_ENDED for a system checkout, cancel for a guest cancellation."
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "status",
+                    "typeName",
+                    "dueAt",
+                    "version",
+                    "slaBreached",
+                    "assignedTeam"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        }
+      }
+    },
+    "/customer/requests/{id}/cancel": {
+      "post": {
+        "summary": "Guest cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "in": "path"
+          },
+          {
+            "name": "version",
+            "schema": {
+              "type": "integer"
+            },
+            "required": false,
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "typeName": {
+                      "type": "string"
+                    },
+                    "dueAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "slaBreached": {
+                      "type": "boolean"
+                    },
+                    "assignedTeam": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "doneAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "status": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    },
+                    "cancellationReason": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "STAY_ENDED for a system checkout, cancel for a guest cancellation."
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "status",
+                    "typeName",
+                    "dueAt",
+                    "version",
+                    "slaBreached",
+                    "assignedTeam"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        }
+      }
+    },
+    "/customer/requests/{id}/confirm": {
+      "post": {
+        "summary": "Guest confirm",
+        "parameters": [
+          {
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "in": "path"
+          },
+          {
+            "name": "version",
+            "schema": {
+              "type": "integer"
+            },
+            "required": false,
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "typeName": {
+                      "type": "string"
+                    },
+                    "dueAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "slaBreached": {
+                      "type": "boolean"
+                    },
+                    "assignedTeam": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "doneAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "status": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    },
+                    "cancellationReason": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "STAY_ENDED for a system checkout, cancel for a guest cancellation."
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "status",
+                    "typeName",
+                    "dueAt",
+                    "version",
+                    "slaBreached",
+                    "assignedTeam"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        }
+      }
+    },
+    "/customer/requests/{id}/reopen": {
+      "post": {
+        "summary": "Guest reopen",
+        "parameters": [
+          {
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "in": "path"
+          },
+          {
+            "name": "version",
+            "schema": {
+              "type": "integer"
+            },
+            "required": false,
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "typeName": {
+                      "type": "string"
+                    },
+                    "dueAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "slaBreached": {
+                      "type": "boolean"
+                    },
+                    "assignedTeam": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "doneAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "status": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    },
+                    "cancellationReason": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "STAY_ENDED for a system checkout, cancel for a guest cancellation."
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "status",
+                    "typeName",
+                    "dueAt",
+                    "version",
+                    "slaBreached",
+                    "assignedTeam"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        }
+      }
+    },
+    "/staff/tasks": {
+      "get": {
+        "summary": "Own and unassigned department tasks",
+        "parameters": [
+          {
+            "name": "venueId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "in": "query"
+          },
+          {
+            "name": "status",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tasks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "requestId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "typeName": {
+                            "type": "string"
+                          },
+                          "dueAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "slaBreached": {
+                            "type": "boolean"
+                          },
+                          "assignedTeam": {
+                            "type": "string"
+                          },
+                          "taskId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "room": {
+                            "type": "string"
+                          },
+                          "priority": {
+                            "type": "string"
+                          },
+                          "overdue": {
+                            "type": "boolean"
+                          },
+                          "assignedToMe": {
+                            "type": "boolean"
+                          },
+                          "unassigned": {
+                            "type": "boolean"
+                          },
+                          "cancellationReason": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "STAY_ENDED for a system checkout, cancel for a guest cancellation."
+                          }
+                        },
+                        "required": [
+                          "requestId",
+                          "status",
+                          "typeName",
+                          "dueAt",
+                          "version",
+                          "slaBreached",
+                          "assignedTeam",
+                          "taskId",
+                          "type",
+                          "room",
+                          "priority",
+                          "overdue",
+                          "assignedToMe",
+                          "unassigned"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        }
+      }
+    },
+    "/staff/tasks/{id}/accept": {
+      "post": {
+        "summary": "Staff accept",
+        "parameters": [
+          {
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "in": "path"
+          },
+          {
+            "name": "venueId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "in": "query"
+          },
+          {
+            "name": "version",
+            "schema": {
+              "type": "integer"
+            },
+            "required": false,
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        }
+      }
+    },
+    "/staff/tasks/{id}/start": {
+      "post": {
+        "summary": "Staff start",
+        "parameters": [
+          {
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "in": "path"
+          },
+          {
+            "name": "venueId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "in": "query"
+          },
+          {
+            "name": "version",
+            "schema": {
+              "type": "integer"
+            },
+            "required": false,
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        }
+      }
+    },
+    "/staff/tasks/{id}/complete": {
+      "post": {
+        "summary": "Staff complete",
+        "parameters": [
+          {
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "in": "path"
+          },
+          {
+            "name": "venueId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "in": "query"
+          },
+          {
+            "name": "version",
+            "schema": {
+              "type": "integer"
+            },
+            "required": false,
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        }
+      }
+    },
+    "/staff/availability": {
+      "put": {
+        "summary": "Set duty status",
+        "parameters": [
+          {
+            "name": "venueId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "onDuty": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "onDuty"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Read current duty status",
+        "parameters": [
+          {
+            "name": "venueId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "onDuty"
+                  ],
+                  "properties": {
+                    "onDuty": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        }
+      }
+    },
+    "/staff/requests/{id}/candidates": {
+      "get": {
+        "summary": "Eligible assignees",
+        "parameters": [
+          {
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "in": "path"
+          },
+          {
+            "name": "venueId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "userId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "openTasks": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "userId",
+                      "name",
+                      "openTasks"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        }
+      }
+    },
+    "/staff/requests/{id}/assign": {
+      "post": {
+        "summary": "Reassign task",
+        "parameters": [
+          {
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "in": "path"
+          },
+          {
+            "name": "venueId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "version": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "userId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/requests/{id}/priority": {
+      "post": {
+        "summary": "Raise priority",
+        "parameters": [
+          {
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "in": "path"
+          },
+          {
+            "name": "venueId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "in": "query"
+          },
+          {
+            "name": "version",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true,
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        }
+      }
+    },
+    "/staff/sla/board": {
+      "get": {
+        "summary": "Open requests ordered by due time",
+        "parameters": [
+          {
+            "name": "venueId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "in": "query"
+          },
+          {
+            "name": "department",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "in": "query"
+          },
+          {
+            "name": "breachedOnly",
+            "schema": {
+              "type": "boolean"
+            },
+            "required": false,
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tiles": {
+                      "type": "object",
+                      "properties": {
+                        "open": {
+                          "type": "integer"
+                        },
+                        "dueSoon": {
+                          "type": "integer"
+                        },
+                        "breached": {
+                          "type": "integer"
+                        },
+                        "unassigned": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "open",
+                        "dueSoon",
+                        "breached",
+                        "unassigned"
+                      ]
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "requestId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "typeName": {
+                            "type": "string"
+                          },
+                          "dueAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "slaBreached": {
+                            "type": "boolean"
+                          },
+                          "assignedTeam": {
+                            "type": "string"
+                          },
+                          "room": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "remainingMinutes": {
+                            "type": "integer"
+                          },
+                          "level": {
+                            "type": "string"
+                          },
+                          "cancellationReason": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "STAY_ENDED for a system checkout, cancel for a guest cancellation."
+                          }
+                        },
+                        "required": [
+                          "requestId",
+                          "status",
+                          "typeName",
+                          "dueAt",
+                          "version",
+                          "slaBreached",
+                          "assignedTeam",
+                          "room",
+                          "type",
+                          "remainingMinutes",
+                          "level"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        }
+      }
+    },
+    "/staff/request-types/{id}": {
+      "put": {
+        "summary": "Update type",
+        "parameters": [
+          {
+            "name": "venueId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "in": "query"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "maxLength": 24
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "department": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "slaMinutes": {
+                    "type": "integer"
+                  },
+                  "active": {
+                    "type": "boolean"
+                  },
+                  "sortOrder": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "code",
+                  "name",
+                  "department",
+                  "slaMinutes",
+                  "active"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/stays/available-rooms": {
+      "get": {
+        "summary": "Search up to 100 enabled rooms without an active stay",
+        "parameters": [
+          {
+            "name": "venueId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "in": "query"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "resourceId",
+                      "roomName",
+                      "roomCode"
+                    ],
+                    "properties": {
+                      "resourceId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "roomName": {
+                        "type": "string"
+                      },
+                      "roomCode": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        }
+      }
+    },
+    "/staff/stays/{id}/requests": {
+      "get": {
+        "summary": "View requests for a stay, including after checkout",
+        "parameters": [
+          {
+            "name": "venueId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "in": "query"
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "requestId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "typeName": {
+                        "type": "string"
+                      },
+                      "dueAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "version": {
+                        "type": "integer"
+                      },
+                      "slaBreached": {
+                        "type": "boolean"
+                      },
+                      "assignedTeam": {
+                        "type": "string"
+                      },
+                      "note": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "doneAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                      },
+                      "cancellationReason": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "STAY_ENDED for a system checkout, cancel for a guest cancellation."
+                      }
+                    },
+                    "required": [
+                      "requestId",
+                      "status",
+                      "typeName",
+                      "dueAt",
+                      "version",
+                      "slaBreached",
+                      "assignedTeam"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        }
+      }
+    },
+    "/staff/requests/{id}": {
+      "get": {
+        "summary": "Supervisor request details with history",
+        "parameters": [
+          {
+            "name": "venueId",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "in": "query"
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "typeName": {
+                      "type": "string"
+                    },
+                    "dueAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "slaBreached": {
+                      "type": "boolean"
+                    },
+                    "assignedTeam": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "doneAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "status": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    },
+                    "assignedTo": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "escalationLevel": {
+                      "type": "integer"
+                    },
+                    "cancellationReason": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "STAY_ENDED for a system checkout, cancel for a guest cancellation."
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "status",
+                    "typeName",
+                    "dueAt",
+                    "version",
+                    "slaBreached",
+                    "assignedTeam"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope or read-only credential"
+          },
+          "404": {
+            "description": "Resource unavailable in caller scope"
+          },
+          "409": {
+            "description": "State, concurrency or idempotency conflict"
+          }
+        }
+      }
+    },
+    "/public/qr/resolve": {
+      "post": {
+        "summary": "Resolve an active hotel room QR",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "qrToken"
+                ],
+                "properties": {
+                  "qrToken": {
+                    "type": "string",
+                    "maxLength": 128,
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success, no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "resourceName",
+                    "venueName",
+                    "scanContext"
+                  ],
+                  "properties": {
+                    "resourceName": {
+                      "type": "string"
+                    },
+                    "venueName": {
+                      "type": "string"
+                    },
+                    "scanContext": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request"
+          },
+          "401": {
+            "description": "Invalid scan context or code"
+          },
+          "404": {
+            "description": "Room QR not found"
+          },
+          "409": {
+            "description": "Stay inactive or session cap reached"
+          },
+          "423": {
+            "description": "Stay locked"
+          },
+          "429": {
+            "description": "Gateway rate limit"
+          }
+        }
+      }
+    },
+    "/public/stays/verify": {
+      "post": {
+        "summary": "Verify a stay and create an active guest session",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "scanContext",
+                  "stayCode"
+                ],
+                "properties": {
+                  "scanContext": {
+                    "type": "string",
+                    "maxLength": 1024
+                  },
+                  "stayCode": {
+                    "type": "string",
+                    "pattern": "^[0-9]{6}$",
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success, no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "sessionId",
+                    "sessionToken",
+                    "sessionKind",
+                    "state",
+                    "idleExpiresAt",
+                    "absoluteExpiresAt"
+                  ],
+                  "properties": {
+                    "sessionId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "sessionToken": {
+                      "type": "string"
+                    },
+                    "sessionKind": {
+                      "type": "string",
+                      "enum": [
+                        "STAY"
+                      ]
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "ACTIVE"
+                      ]
+                    },
+                    "idleExpiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "absoluteExpiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request"
+          },
+          "401": {
+            "description": "Invalid scan context or code"
+          },
+          "404": {
+            "description": "Room QR not found"
+          },
+          "409": {
+            "description": "Stay inactive or session cap reached"
+          },
+          "423": {
+            "description": "Stay locked"
+          },
+          "429": {
+            "description": "Gateway rate limit"
+          }
+        }
+      }
+    }
+  }
+}

@@ -263,6 +263,10 @@ Returned on unexpected server-side runtime failure:
 | `REFUND_WINDOW_EXPIRED` [CR-02]| 400 | Refund requested after permitted location refund window | Yes | *RESERVED (Sprint 3)* |
 | `WEBHOOK_SIGNATURE_INVALID` [CR-02]| 401 | Payment provider webhook signature validation failed | No (audit only) | *RESERVED (Sprint 3)* |
 | `SESSION_CANNOT_CLOSE` [CR-04] | 400 | Session in unclosable state (e.g. payment in flight) | Yes | *RESERVED (Sprint 2)* |
+| `SESSION_NOT_FOUND` | 404 | Session not found in tenant | Yes | Sprint 3 |
+| `SESSION_NOT_ACTIVE` | 403 | Customer session is not active | Yes | Sprint 3 |
+| `PAYMENT_IN_FLIGHT` | 409 | Payment is processing | Yes | Sprint 3 |
+| `ORDER_VIEW_EXPIRED` | 401 | Invalid, expired or revoked order-view token | Yes | Sprint 3 |
 | `AI_SERVICE_UNAVAILABLE` [CR-03] | 503 | AI upstream provider timeout or error (advisory only) | Yes | *RESERVED (Sprint 2/3)* |
 | `AI_REQUEST_REJECTED` [CR-03] | 400 | AI prompt policy rejection or feature flag disabled | Yes | *RESERVED (Sprint 2/3)* |
 

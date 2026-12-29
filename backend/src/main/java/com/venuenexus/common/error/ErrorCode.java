@@ -46,6 +46,10 @@ public enum ErrorCode {
     REFUND_WINDOW_EXPIRED(HttpStatus.BAD_REQUEST, "Refund window has expired."),
     WEBHOOK_SIGNATURE_INVALID(HttpStatus.UNAUTHORIZED, "Webhook signature verification failed."),
     SESSION_CANNOT_CLOSE(HttpStatus.BAD_REQUEST, "Customer session cannot be closed in its current state."),
+    SESSION_NOT_FOUND(HttpStatus.NOT_FOUND, "Session not found."),
+    SESSION_NOT_ACTIVE(HttpStatus.FORBIDDEN, "Customer session is not active."),
+    PAYMENT_IN_FLIGHT(HttpStatus.CONFLICT, "A payment is currently processing."),
+    ORDER_VIEW_EXPIRED(HttpStatus.UNAUTHORIZED, "Invalid, expired or revoked order-view token."),
     AI_SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "AI service is temporarily unavailable."),
     AI_REQUEST_REJECTED(HttpStatus.BAD_REQUEST, "AI request was rejected.");
 

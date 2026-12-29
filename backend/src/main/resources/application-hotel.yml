@@ -1,0 +1,23 @@
+# Add "hotel" to the active deployment profiles after Flyway has migrated through V026.
+nexus:
+  hotel:
+    enabled: true
+    live: true
+    keycloak:
+      enabled: true
+    relay-enabled: ${HOTEL_RELAY_ENABLED:true}
+  security:
+    scan-context-signing-key: ${NEXUS_SCAN_CONTEXT_SIGNING_KEY}
+    otp-pepper: ${OTP_PEPPER}
+  session:
+    order-view-signing-key: ${ORDER_VIEW_SIGNING_KEY}
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:}
+security:
+  keycloak:
+    audience: ${KEYCLOAK_AUDIENCE:venue-nexus-api}

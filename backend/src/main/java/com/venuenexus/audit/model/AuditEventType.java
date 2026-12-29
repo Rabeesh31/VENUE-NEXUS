@@ -5,6 +5,12 @@ package com.venuenexus.audit.model;
  * Matches docs/security.md §6.3 and Step 1.4.
  */
 public enum AuditEventType {
+    STAY_CREATED(false, "Stay created"),
+    STAY_ENDED(false, "Stay ended"),
+    REQUEST_CREATED(false, "Service request created"),
+    REQUEST_STATUS_CHANGED(false, "Service request updated"),
+    REQUEST_SLA_BREACHED(false, "Service request overdue"),
+    REQUEST_ESCALATED(false, "Service request escalated"),
 
     // --- Active Sprint 1 Events ---
     AUTH_LOGIN(true, "Staff user authenticated successfully."),
@@ -19,6 +25,13 @@ public enum AuditEventType {
     QR_REISSUED(true, "QR identity revoked and reissued atomically."),
 
     // --- Reserved Events (CR-02, CR-03, CR-04/05 for Sprints 2-4) ---
+    ORDER_ACCEPTED(false, "Order accepted."),
+    ORDER_REJECTED(false, "Order rejected."),
+    ORDER_CANCELLED(false, "Order cancelled."),
+    ORDER_STATUS_CHANGED(false, "Order status changed."),
+    RECOVERY_ACTION(false, "Ticket reset."),
+    STAFF_DEPARTMENTS_CHANGED(false, "Department assignments updated."),
+    STOCK_CHANGED(false, "Stock limit updated."),
     PAYMENT_SUCCEEDED(false, "Payment transaction captured successfully."),
     REFUND_REQUESTED(false, "Refund request initiated."),
     SESSION_ENDED(false, "Customer session closed."),

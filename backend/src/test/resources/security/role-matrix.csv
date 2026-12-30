@@ -1,0 +1,5 @@
+method,path,ANON,STAFF,SUPERVISOR,VENUE_MANAGER,TENANT_ADMIN,PLATFORM_ADMIN
+GET,/api/v1/staff/me,401,200,200,200,200,200
+GET,/api/v1/platform/audit/verify,401,403,403,403,200,200
+POST,/api/v1/public/stays/verify,400,400,400,400,400,400
+POST,/api/v1/auth/login,501,501,501,501,501,501

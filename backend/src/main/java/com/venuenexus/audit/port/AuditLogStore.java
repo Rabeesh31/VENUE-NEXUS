@@ -4,6 +4,7 @@ import com.venuenexus.audit.model.AuditRecord;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -58,6 +59,13 @@ public interface AuditLogStore {
      * Returns the total count of audit records for a tenant (or platform if tenantId is null).
      */
     int countByTenant(UUID tenantId);
+
+    /**
+     * Returns all known tenant IDs that have at least one audit chain row (excluding platform chain).
+     */
+    default Set<UUID> findKnownTenantIds() {
+        return Set.of();
+    }
 
     /**
      * Clears all stored records and chain rows (test support).

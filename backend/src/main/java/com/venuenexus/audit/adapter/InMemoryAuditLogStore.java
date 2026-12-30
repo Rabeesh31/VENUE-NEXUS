@@ -88,6 +88,13 @@ public class InMemoryAuditLogStore implements AuditLogStore {
     }
 
     @Override
+    public Set<UUID> findKnownTenantIds() {
+        return store.keySet().stream()
+                .filter(k -> !PLATFORM_TENANT_SENTINEL.equals(k))
+                .collect(java.util.stream.Collectors.toUnmodifiableSet());
+    }
+
+    @Override
     public void clear() {
         store.clear();
     }

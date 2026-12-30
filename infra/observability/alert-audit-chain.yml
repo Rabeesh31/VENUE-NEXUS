@@ -1,0 +1,13 @@
+# Prometheus alert rule for Sprint 4 Phase 3 (hand over to Rithik to wire into Alertmanager/Prometheus)
+groups:
+  - name: venue-nexus-audit-integrity
+    rules:
+      - alert: AuditChainBroken
+        expr: audit_chain_broken > 0
+        for: 1m
+        labels:
+          severity: critical
+          team: security
+        annotations:
+          summary: "Audit hash chain integrity failure detected"
+          description: "{{ $value }} audit hash chain(s) failed verification. Inspect server logs for tenant ID and first broken sequence (no row data logged)."

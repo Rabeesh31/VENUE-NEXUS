@@ -1,8 +1,10 @@
 package com.venuenexus.audit.service;
 
 import com.venuenexus.audit.model.AuditEvent;
+import com.venuenexus.audit.model.AuditEventType;
 import com.venuenexus.audit.model.AuditRecord;
 import com.venuenexus.audit.port.AuditLogStore;
+import java.time.Instant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,9 +17,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.time.Instant;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 /**
@@ -80,7 +80,6 @@ public class AuditLogService {
     private AuditRecord doRecord(AuditEvent event) {
         AuditLogStore.ChainState chainState = auditLogStore.lockChain(event.tenantId());
         try {
-            Instant persistedOccurredAt = event.occurredAt().truncatedTo(ChronoUnit.MICROS);
             long nextSequence = chainState.lastSequence() + 1L;
             String prevHash = (chainState.lastSequence() == 0L)
                     ? GENESIS_PREV_HASH
@@ -98,7 +97,7 @@ public class AuditLogService {
                     event.traceId(),
                     ipHash,
                     sanitizedDetails,
-                    DateTimeFormatter.ISO_INSTANT.format(persistedOccurredAt),
+                    DateTimeFormatter.ISO_INSTANT.format(event.occurredAt()),
                     prevHash
             );
 
@@ -112,7 +111,7 @@ public class AuditLogService {
                     event.traceId(),
                     ipHash,
                     sanitizedDetails,
-                    persistedOccurredAt,
+                    event.occurredAt(),
                     prevHash,
                     hash
             );
@@ -168,7 +167,7 @@ public class AuditLogService {
                     record.userId(),
                     record.traceId(),
                     record.ipHash(),
-                    sanitizer.canonicalizeJsonString(record.details()),
+                    record.details(),
                     DateTimeFormatter.ISO_INSTANT.format(record.occurredAt()),
                     record.prevHash()
             );
@@ -185,6 +184,78 @@ public class AuditLogService {
 
         return Optional.empty();
     }
+
+    /**
+     * Sprint 4 Phase 3 audit verification returning status, rows checked, first broken sequence, and timestamp.
+     * Read-only and never exposes row contents in return value or logs.
+     */
+    @Transactional(readOnly = true)
+    public VerifyResult verify(UUID tenantId) {
+        List<AuditRecord> chain = auditLogStore.findAllByTenantOrderBySequenceAsc(tenantId);
+        Instant now = Instant.now();
+        if (chain.isEmpty()) {
+            return new VerifyResult("OK", 0, null, now);
+        }
+
+        long expectedSequence = 1L;
+        String expectedPrevHash = GENESIS_PREV_HASH;
+        long checked = 0L;
+
+        for (AuditRecord record : chain) {
+            checked++;
+            if (record.sequence() != expectedSequence) {
+                logger.warn("Audit chain sequence gap detected for tenant={} at seq={}", tenantId, record.sequence());
+                return new VerifyResult("BROKEN", checked, expectedSequence, now);
+            }
+            if (!expectedPrevHash.equalsIgnoreCase(record.prevHash())) {
+                logger.warn("Audit chain prev_hash linkage broken for tenant={} at seq={}", tenantId, record.sequence());
+                return new VerifyResult("BROKEN", checked, record.sequence(), now);
+            }
+            String expectedHash = calculateHash(
+                    record.sequence(),
+                    record.tenantId(),
+                    record.eventType().name(),
+                    record.outcome(),
+                    record.userId(),
+                    record.traceId(),
+                    record.ipHash(),
+                    record.details(),
+                    DateTimeFormatter.ISO_INSTANT.format(record.occurredAt()),
+                    record.prevHash()
+            );
+            if (!expectedHash.equalsIgnoreCase(record.hash())) {
+                logger.warn("Audit chain row hash corrupted for tenant={} at seq={}", tenantId, record.sequence());
+                return new VerifyResult("BROKEN", checked, record.sequence(), now);
+            }
+            expectedPrevHash = record.hash();
+            expectedSequence++;
+        }
+
+        return new VerifyResult("OK", checked, null, now);
+    }
+
+    public AuditRecord recordVerification(UUID tenantId, UUID actorUserId, String traceId, VerifyResult result) {
+        return record(new AuditEvent(
+                tenantId,
+                actorUserId,
+                AuditEventType.AUDIT_VERIFIED,
+                "SUCCESS",
+                traceId,
+                null,
+                Map.of(
+                        "status", result.status(),
+                        "checked", result.checked(),
+                        "firstBrokenSequence", result.firstBrokenSequence() == null ? "none" : result.firstBrokenSequence()
+                ),
+                Instant.now()
+        ));
+    }
+
+    public Set<UUID> knownTenantIds() {
+        return auditLogStore.findKnownTenantIds();
+    }
+
+    public record VerifyResult(String status, long checked, Long firstBrokenSequence, Instant verifiedAt) {}
 
     /**
      * Deterministic SHA-256 calculation over canonical representation.

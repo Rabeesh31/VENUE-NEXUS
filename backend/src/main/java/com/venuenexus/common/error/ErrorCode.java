@@ -55,12 +55,20 @@ public enum ErrorCode {
     // --- Reserved Codes (CR-02, CR-03, CR-04, CR-05 for Sprints 2-4) ---
     PAYMENT_PROVIDER_ERROR(HttpStatus.BAD_GATEWAY, "Payment provider gateway error."),
     PAYMENT_DECLINED(HttpStatus.PAYMENT_REQUIRED, "Payment transaction was declined."),
+    PAYMENT_FAILED(HttpStatus.PAYMENT_REQUIRED, "Payment verification failed or was declined."),
+    PAYMENT_IN_FLIGHT(HttpStatus.CONFLICT, "A payment is already in progress for this session."),
+    ORDER_NOT_PAYABLE(HttpStatus.CONFLICT, "There is no outstanding amount to pay."),
+    INVALID_ORDER_TRANSITION(HttpStatus.CONFLICT, "The requested order state transition is not permitted."),
     REFUND_NOT_PERMITTED(HttpStatus.BAD_REQUEST, "Refund is not permitted for this transaction."),
+    REFUND_NOT_ALLOWED(HttpStatus.CONFLICT, "Refund is not permitted for this payment."),
     REFUND_WINDOW_EXPIRED(HttpStatus.BAD_REQUEST, "Refund window has expired."),
+    REFUND_EXCEEDS_PAID(HttpStatus.UNPROCESSABLE_ENTITY, "Refund amount exceeds the refundable balance."),
     WEBHOOK_SIGNATURE_INVALID(HttpStatus.UNAUTHORIZED, "Webhook signature verification failed."),
+    ORDER_VIEW_EXPIRED(HttpStatus.UNAUTHORIZED, "Order-view credential has expired or been revoked."),
     SESSION_CANNOT_CLOSE(HttpStatus.BAD_REQUEST, "Customer session cannot be closed in its current state."),
     AI_SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "AI service is temporarily unavailable."),
     AI_REQUEST_REJECTED(HttpStatus.BAD_REQUEST, "AI request was rejected."),
+    FEATURE_DISABLED(HttpStatus.FORBIDDEN, "This feature is disabled for the location."),
 
     // --- Sprint 2 Customer Journey & Session Error Codes ---
     OTP_INVALID(HttpStatus.BAD_REQUEST, "The verification code is invalid or has expired."),

@@ -3,8 +3,10 @@ package com.venuenexus.session.repository;
 import com.venuenexus.common.repository.TenantScopedRepository;
 import com.venuenexus.session.entity.CustomerSession;
 import com.venuenexus.session.entity.SessionState;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -21,9 +23,22 @@ import java.util.UUID;
 @Repository
 public interface CustomerSessionRepository extends TenantScopedRepository<CustomerSession, UUID> {
 
+    void flush();
+
     <S extends CustomerSession> S saveAndFlush(S entity);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from CustomerSession s where s.tenantId = :tenantId and s.id = :id")
+    Optional<CustomerSession> lockByTenantIdAndId(
+            @Param("tenantId") UUID tenantId,
+            @Param("id") UUID id);
+
     Optional<CustomerSession> findByTenantIdAndVenueIdAndId(UUID tenantId, UUID venueId, UUID id);
+
+    Optional<CustomerSession> findByIdAndStateAndExpiresAtAfterAndEndedAtIsNull(
+            UUID id,
+            SessionState state,
+            OffsetDateTime now);
 
     @Query("""
         SELECT s FROM CustomerSession s
@@ -61,4 +76,33 @@ public interface CustomerSessionRepository extends TenantScopedRepository<Custom
     List<CustomerSession> findByTenantIdAndStateAndLastActivityAtBefore(UUID tenantId, SessionState state, OffsetDateTime cutoff);
 
     List<CustomerSession> findByTenantIdAndStateInAndExpiresAtBefore(UUID tenantId, Collection<SessionState> states, OffsetDateTime cutoff);
+
+    @Query("""
+        SELECT s.id AS id, s.tenantId AS tenantId
+        FROM CustomerSession s
+        WHERE s.state = com.venuenexus.session.entity.SessionState.PENDING_STAFF_CONFIRMATION
+          AND s.createdAt < :cutoff
+        ORDER BY s.createdAt ASC
+        """)
+    List<SessionKeyProjection> findExpiredPendingKeys(
+            @Param("cutoff") OffsetDateTime cutoff,
+            Pageable pageable);
+
+    @Query("""
+        SELECT s.id AS id, s.tenantId AS tenantId
+        FROM CustomerSession s
+        WHERE s.state = com.venuenexus.session.entity.SessionState.ACTIVE
+          AND (s.lastActivityAt < :idleCutoff OR s.expiresAt < :now)
+        ORDER BY s.lastActivityAt ASC
+        """)
+    List<SessionKeyProjection> findExpiredActiveKeys(
+            @Param("idleCutoff") OffsetDateTime idleCutoff,
+            @Param("now") OffsetDateTime now,
+            Pageable pageable);
+
+    interface SessionKeyProjection {
+        UUID getId();
+
+        UUID getTenantId();
+    }
 }

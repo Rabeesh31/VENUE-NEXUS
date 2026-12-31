@@ -3,9 +3,10 @@ package com.venuenexus.session.service;
 import com.venuenexus.common.error.ApiException;
 import com.venuenexus.common.error.ErrorCode;
 import com.venuenexus.security.ApiSecurityErrorWriter;
+import com.venuenexus.security.filter.CustomerSessionAuthenticationFilter.OrderViewVerifier;
 import com.venuenexus.session.api.SessionView;
+import com.venuenexus.session.api.SessionState;
 import com.venuenexus.session.config.SessionProperties;
-import com.venuenexus.session.entity.SessionState;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,6 +39,7 @@ public class SessionActivityFilter extends OncePerRequestFilter {
     private final SessionProperties properties;
     private final ApiSecurityErrorWriter errorWriter;
     private final Clock clock;
+    private final OrderViewVerifier orderViewVerifier;
 
     public SessionActivityFilter(
             SessionCredentialService credentialService,
@@ -45,7 +47,8 @@ public class SessionActivityFilter extends OncePerRequestFilter {
             SessionServiceImpl sessionService,
             SessionProperties properties,
             ApiSecurityErrorWriter errorWriter,
-            Clock clock
+            Clock clock,
+            OrderViewVerifier orderViewVerifier
     ) {
         this.credentialService = credentialService;
         this.revocationService = revocationService;
@@ -53,6 +56,7 @@ public class SessionActivityFilter extends OncePerRequestFilter {
         this.properties = properties;
         this.errorWriter = errorWriter;
         this.clock = clock;
+        this.orderViewVerifier = orderViewVerifier;
     }
 
     @Override
@@ -65,6 +69,23 @@ public class SessionActivityFilter extends OncePerRequestFilter {
             String token = extractBearerToken(request);
             if (token == null) {
                 errorWriter.writeError(request, response, ErrorCode.SESSION_EXPIRED, "Missing session credential");
+                return;
+            }
+
+            if (OrderViewTokenService.EXPECTED_TYP.equals(OrderViewTokenService.peekTokenType(token))) {
+                try {
+                    OrderViewVerifier.VerifiedCustomerAuth verified = orderViewVerifier.authenticateBearer(
+                            token, request.getMethod(), request.getRequestURI());
+                    SecurityContextHolder.getContext().setAuthentication(
+                            new UsernamePasswordAuthenticationToken(
+                                    verified.sessionId().toString(),
+                                    null,
+                                    List.of(new SimpleGrantedAuthority(verified.role()))));
+                    filterChain.doFilter(request, response);
+                } catch (ApiException ex) {
+                    SecurityContextHolder.clearContext();
+                    errorWriter.writeError(request, response, ex.getErrorCode(), ex.getMessage());
+                }
                 return;
             }
 
@@ -95,14 +116,13 @@ public class SessionActivityFilter extends OncePerRequestFilter {
             Instant now = Instant.now(clock);
             Instant effectiveLastActivity = session.lastActivityAt();
 
-            if (session.state().isTerminal()) {
+            if (session.state() == SessionState.CLOSED) {
                 if (!allowPendingOrTerminal) {
                     SecurityContextHolder.clearContext();
                     errorWriter.writeError(request, response, ErrorCode.SESSION_NOT_ACTIVE, "Session has ended");
                     return;
                 }
-            } else if (session.state() == SessionState.PENDING_OTP
-                    || session.state() == SessionState.PENDING_STAFF_CONFIRMATION) {
+            } else if (session.state() == SessionState.PENDING_STAFF_CONFIRMATION) {
                 if (!allowPendingOrTerminal) {
                     SecurityContextHolder.clearContext();
                     errorWriter.writeError(request, response, ErrorCode.SESSION_NOT_ACTIVE, "Session is awaiting confirmation");
@@ -131,7 +151,9 @@ public class SessionActivityFilter extends OncePerRequestFilter {
                     session.state(),
                     effectiveLastActivity,
                     session.expiresAt(),
-                    session.endReason()
+                    session.endReason(),
+                    session.endedAt(),
+                    false
             );
             CustomerSessionContext.set(principal);
             SecurityContextHolder.getContext().setAuthentication(

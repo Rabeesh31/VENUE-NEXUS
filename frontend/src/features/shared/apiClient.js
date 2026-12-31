@@ -98,6 +98,9 @@ export async function apiRequest(path, options = {}, canRefresh = true) {
   if (response.status === 401 && canRefresh && !path.includes("/auth/")) {
     if (await refreshAccessToken()) return apiRequest(path, options, false);
     clearAuthentication();
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("vn:auth-expired"));
+    }
   }
   if (!response.ok) return parseError(response, path, traceId);
   if (response.status === 204) return null;

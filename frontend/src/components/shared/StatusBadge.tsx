@@ -10,7 +10,17 @@ export default function StatusBadge({ status, labelOverride }: StatusBadgeProps)
   let label = labelOverride || norm || "Unknown";
   let variant = "muted";
 
-  if (norm === "ACTIVE" || norm === "AVAILABLE" || norm === "PLACED" || norm === "CONFIRMED") {
+  if (
+    norm === "ACTIVE" ||
+    norm === "AVAILABLE" ||
+    norm === "PLACED" ||
+    norm === "CONFIRMED" ||
+    norm === "PAID" ||
+    norm === "COMPLETED" ||
+    norm === "READY" ||
+    norm === "SERVED" ||
+    norm === "APPROVED"
+  ) {
     icon = "✓";
     label =
       labelOverride ||
@@ -20,23 +30,75 @@ export default function StatusBadge({ status, labelOverride }: StatusBadgeProps)
           ? "Order received"
           : norm === "CONFIRMED"
             ? "Confirmed"
-            : "Active");
+            : norm === "PAID"
+              ? "Paid"
+              : norm === "COMPLETED"
+                ? "Completed"
+                : norm === "READY"
+                  ? "Ready"
+                  : norm === "SERVED"
+                    ? "Served"
+                    : norm === "APPROVED"
+                      ? "Approved"
+                      : "Active");
     variant = "success";
-  } else if (norm === "OCCUPIED" || norm === "IN_USE") {
+  } else if (
+    norm === "OCCUPIED" ||
+    norm === "IN_USE" ||
+    norm === "PREPARING" ||
+    norm === "PROCESSING" ||
+    norm === "NEEDS_REVIEW"
+  ) {
     icon = "⏳";
-    label = labelOverride || "In use";
+    label =
+      labelOverride ||
+      (norm === "PREPARING"
+        ? "Preparing"
+        : norm === "PROCESSING"
+          ? "Processing"
+          : norm === "NEEDS_REVIEW"
+            ? "Needs review"
+            : "In use");
     variant = "warning";
-  } else if (norm === "REQUESTED" || norm === "PENDING_STAFF_CONFIRMATION") {
+  } else if (
+    norm === "REQUESTED" ||
+    norm === "PENDING_STAFF_CONFIRMATION" ||
+    norm === "ACCEPTED" ||
+    norm === "NEW" ||
+    norm === "CREATED"
+  ) {
     icon = "⏱";
-    label = labelOverride || "Requested";
+    label =
+      labelOverride ||
+      (norm === "ACCEPTED"
+        ? "Accepted"
+        : norm === "NEW"
+          ? "New"
+          : norm === "CREATED"
+            ? "Pending"
+            : "Requested");
     variant = "info";
-  } else if (norm === "REVOKED" || norm === "OUT_OF_SERVICE" || norm === "REJECTED") {
+  } else if (
+    norm === "REVOKED" ||
+    norm === "OUT_OF_SERVICE" ||
+    norm === "REJECTED" ||
+    norm === "FAILED" ||
+    norm === "CANCELLED"
+  ) {
     icon = "✕";
     label =
       labelOverride ||
-      (norm === "OUT_OF_SERVICE" ? "Out of service" : norm === "REJECTED" ? "Rejected" : "Revoked");
+      (norm === "OUT_OF_SERVICE"
+        ? "Out of service"
+        : norm === "REJECTED"
+          ? "Rejected"
+          : norm === "FAILED"
+            ? "Failed"
+            : norm === "CANCELLED"
+              ? "Cancelled"
+              : "Revoked");
     variant = "danger";
-  } else if (norm === "EXPIRED" || norm === "ALREADY_HANDLED" || norm === "NONE") {
+  } else if (norm === "EXPIRED" || norm === "ALREADY_HANDLED" || norm === "NONE" || norm === "UNPAID") {
     icon = norm === "NONE" ? "○" : "⊘";
     label =
       labelOverride ||
@@ -44,7 +106,9 @@ export default function StatusBadge({ status, labelOverride }: StatusBadgeProps)
         ? "Expired"
         : norm === "ALREADY_HANDLED"
           ? "Already handled"
-          : "None");
+          : norm === "UNPAID"
+            ? "Unpaid"
+            : "None");
     variant = "muted";
   }
 

@@ -4,6 +4,7 @@ import com.venuenexus.security.ApiSecurityErrorWriter;
 import com.venuenexus.session.service.RedisSessionRevocationService;
 import com.venuenexus.session.service.SessionActivityFilter;
 import com.venuenexus.session.service.SessionCredentialService;
+import com.venuenexus.security.filter.CustomerSessionAuthenticationFilter.OrderViewVerifier;
 import com.venuenexus.session.service.SessionServiceImpl;
 import java.time.Clock;
 import org.springframework.context.annotation.Bean;
@@ -46,7 +47,8 @@ public class SessionSecurityConfig {
             RedisSessionRevocationService revocationService,
             SessionServiceImpl sessionService,
             SessionProperties properties,
-            Clock clock
+            Clock clock,
+            OrderViewVerifier orderViewVerifier
     ) throws Exception {
         SessionActivityFilter activityFilter = new SessionActivityFilter(
                 credentialService,
@@ -54,7 +56,8 @@ public class SessionSecurityConfig {
                 sessionService,
                 properties,
                 errorWriter,
-                clock
+                clock,
+                orderViewVerifier
         );
         return http
                 .securityMatcher("/api/v1/customer/**")
@@ -63,7 +66,7 @@ public class SessionSecurityConfig {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth.anyRequest().hasRole("CUSTOMER_SESSION"))
+                .authorizeHttpRequests(auth -> auth.anyRequest().hasAnyRole("CUSTOMER_SESSION", "ORDER_VIEW"))
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(errorWriter)
                         .accessDeniedHandler(errorWriter))

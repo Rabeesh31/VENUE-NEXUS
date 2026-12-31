@@ -2,8 +2,10 @@ package com.venuenexus.session.service;
 
 import com.venuenexus.common.error.ApiException;
 import com.venuenexus.common.error.ErrorCode;
+import com.venuenexus.session.api.EndReason;
+import com.venuenexus.session.api.SessionState;
+import com.venuenexus.session.domain.SessionTransitions;
 import com.venuenexus.session.entity.SessionEndReason;
-import com.venuenexus.session.entity.SessionState;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
@@ -47,7 +49,57 @@ public final class CustomerSessionContext {
             SessionState state,
             Instant lastActivityAt,
             Instant expiresAt,
-            SessionEndReason endReason
+            EndReason endReason,
+            Instant endedAt,
+            boolean readOnly
     ) {
+        public CustomerSessionPrincipal(
+                UUID sessionId,
+                UUID tenantId,
+                UUID venueId,
+                UUID resourceId,
+                SessionState state,
+                Instant lastActivityAt,
+                Instant expiresAt,
+                EndReason endReason
+        ) {
+            this(
+                    sessionId,
+                    tenantId,
+                    venueId,
+                    resourceId,
+                    state,
+                    lastActivityAt,
+                    expiresAt,
+                    endReason,
+                    null,
+                    state == SessionState.CLOSED
+            );
+        }
+
+        public CustomerSessionPrincipal(
+                UUID sessionId,
+                UUID tenantId,
+                UUID venueId,
+                UUID resourceId,
+                com.venuenexus.session.entity.SessionState state,
+                Instant lastActivityAt,
+                Instant expiresAt,
+                SessionEndReason endReason
+        ) {
+            this(
+                    sessionId,
+                    tenantId,
+                    venueId,
+                    resourceId,
+                    SessionTransitions.toApiState(state),
+                    lastActivityAt,
+                    expiresAt,
+                    SessionTransitions.toApiEndReason(endReason),
+                    null,
+                    state == com.venuenexus.session.entity.SessionState.ENDED_PAID
+                            && endReason == SessionEndReason.PAID
+            );
+        }
     }
 }

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
 
 interface ModalProps {
   title: string;
@@ -94,7 +95,7 @@ export default function Modal({
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <div
       className="vn-modal-backdrop"
       onClick={closeOnBackdrop ? onClose : undefined}
@@ -125,6 +126,7 @@ export default function Modal({
         </div>
         <div className="vn-modal-body">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

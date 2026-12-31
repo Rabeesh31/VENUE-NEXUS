@@ -28,12 +28,32 @@ public enum AuditEventType {
     SESSION_ACTIVATED(false, "Customer session was activated by staff."),
     SESSION_REJECTED(false, "Customer session was rejected by staff."),
     SESSION_REVOKED(false, "Customer session was revoked."),
+    SESSION_EXPIRED(false, "Customer session expired."),
+    SESSION_PENDING_TIMEOUT(false, "Pending customer session expired before confirmation."),
 
     // --- Reserved Events (CR-02, CR-03, CR-04/05 for Sprints 2-4) ---
     PAYMENT_SUCCEEDED(false, "Payment transaction captured successfully."),
     REFUND_REQUESTED(false, "Refund request initiated."),
     SESSION_ENDED(false, "Customer session closed."),
-    AI_FEATURE_USED(false, "AI recommendation or chatbot feature invoked.");
+    AI_FEATURE_USED(false, "AI recommendation or chatbot feature invoked."),
+    ORDER_ACCEPTED(false, "Order accepted by staff."),
+    ORDER_REJECTED(false, "Order rejected by staff."),
+    ORDER_CANCELLED(false, "Order cancelled by customer or staff."),
+    ORDER_STATUS_CHANGED(false, "Order status changed."),
+    PAYMENT_CREATED(false, "Payment created for an outstanding session balance."),
+    PAYMENT_FAILED(false, "Payment verification or provider processing failed."),
+    PAYMENT_CANCELLED(false, "Payment cancelled."),
+    OFFLINE_SETTLEMENT(false, "Session balance settled offline by staff."),
+    REFUND_APPROVED(false, "Refund request approved."),
+    REFUND_REJECTED(false, "Refund request rejected."),
+    REFUND_COMPLETED(false, "Refund completed."),
+    REFUND_FAILED(false, "Refund processing failed."),
+    RECEIPT_RESENT(false, "Receipt link resent by staff."),
+    SESSION_CLOSED_AUTO(false, "Session closed automatically after settlement."),
+    RECOVERY_ACTION(false, "Supervisor recovery action performed."),
+    AI_FLAG_CHANGED(false, "AI feature flag changed."),
+    AI_SUGGESTION_RESPONDED(false, "Staff accepted or dismissed an AI suggestion."),
+    SETTINGS_CHANGED(false, "Location settings changed.");
 
     private final boolean activeInSprint1;
     private final String description;

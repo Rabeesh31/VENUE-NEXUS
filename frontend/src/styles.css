@@ -2783,3 +2783,1876 @@ tbody tr,
 .action-tile:hover svg:last-child {
   transform: translateX(2px);
 }
+
+/* ==========================================================================
+   Embedded Staff Operations Layout (No Nested Sidebar / Clean Horizontal Tabs)
+   ========================================================================== */
+
+.vn-embedded-portal {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.vn-embedded-main {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.vn-embedded-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding: 0.4rem;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+  scrollbar-width: thin;
+}
+
+.vn-embedded-tab {
+  flex: 0 0 auto;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #475569;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.5rem 0.9rem;
+  border-radius: 9px;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.vn-embedded-tab:hover:not(.is-active) {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.vn-embedded-tab.is-active {
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(79, 70, 229, 0.28);
+}
+
+.vn-embedded-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.vn-embedded-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.vn-embedded-main .content-area {
+  padding: 0;
+  background: transparent;
+}
+
+
+/* --- Sprint 3 Phase 7: Staff Orders, Department Queue, Payments, Refunds & Notifications --- */
+
+.vn-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.vn-notif-wrapper {
+  position: relative;
+}
+
+.vn-notif-button {
+  position: relative;
+  padding: 0.5rem 0.85rem;
+}
+
+.vn-notif-count {
+  background: var(--danger);
+  color: #ffffff;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  line-height: 1.2;
+}
+
+.vn-notif-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  width: min(340px, 90vw);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 14px 30px rgba(20, 44, 78, 0.14);
+  padding: 0.9rem;
+  z-index: 40;
+}
+
+.vn-notif-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.65rem;
+}
+
+.vn-notif-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.vn-notif-item {
+  width: 100%;
+  text-align: left;
+  background: #f8fafd;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+}
+
+.vn-notif-item.is-unread {
+  background: #eef4ff;
+  border-color: #bfd3ff;
+  font-weight: 600;
+}
+
+.vn-filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.vn-tab-button {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0.5rem 0.95rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.vn-tab-button.active {
+  background: var(--navy);
+  color: #ffffff;
+  border-color: var(--navy);
+}
+
+.vn-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  align-items: flex-end;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+}
+
+.vn-filter-checkbox {
+  padding-bottom: 0.55rem;
+}
+
+.vn-link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--blue);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.vn-inline-item-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.vn-detail-header-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.75rem;
+  background: #f8fafd;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.85rem;
+}
+
+.vn-subheading {
+  margin: 0 0 0.45rem;
+  font-size: 0.98rem;
+  color: var(--navy);
+}
+
+.vn-detail-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.vn-detail-list-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.vn-ticket-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.vn-ticket-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f8fafd;
+  font-weight: 600;
+}
+
+.vn-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 0.9rem;
+  border-left: 2px solid var(--line);
+  display: grid;
+  gap: 0.65rem;
+}
+
+.vn-timeline-item {
+  position: relative;
+}
+
+.vn-timeline-title {
+  font-size: 0.92rem;
+}
+
+.vn-summary-box {
+  background: #f8fafd;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.85rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.vn-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.vn-fieldset {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+  margin: 0;
+}
+
+.vn-fieldset legend {
+  font-weight: 700;
+  padding: 0 0.35rem;
+}
+
+.vn-radio-list {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.vn-radio-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.vn-stale-hint {
+  margin-top: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #92400e;
+}
+
+.vn-own-request-hint {
+  margin-top: 0.3rem;
+  font-size: 0.82rem;
+}
+
+.vn-open-bills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+}
+
+.vn-open-bill-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  background: #f8fafd;
+}
+
+/* Department Queue 3-column board */
+.vn-queue-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 1023px) {
+  .vn-queue-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599px) {
+  .vn-queue-board {
+    grid-template-columns: 1fr;
+  }
+}
+
+.vn-queue-column {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.85rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.vn-queue-col-header h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  color: var(--navy);
+}
+
+.vn-queue-empty {
+  margin: 0.5rem 0;
+  text-align: center;
+}
+
+.vn-queue-cards {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.vn-ticket-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.85rem;
+  background: #fbfcfe;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.vn-ticket-card.is-late {
+  border-color: #ef4444;
+  background: #fff7f7;
+}
+
+.vn-ticket-card.is-ready {
+  border-color: #86efac;
+  background: #f5fdf7;
+}
+
+.vn-ticket-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.vn-ticket-age {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.vn-ticket-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.vn-ticket-note {
+  font-size: 0.85rem;
+  color: var(--muted);
+  padding-left: 1rem;
+}
+
+.vn-waiting-waiter {
+  text-align: center;
+  font-weight: 700;
+  color: #166534;
+  background: #dcfce7;
+  border-radius: 8px;
+  padding: 0.55rem 0.75rem;
+}
+
+.vn-full-width {
+  width: 100%;
+}
+
+/* AI Suggestion Chip */
+.vn-ai-chip,
+.vn-ai-chip-inline {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.84rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.vn-ai-chip-inline {
+  margin-top: 0.35rem;
+}
+
+.vn-ai-chip-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.vn-ai-label {
+  background: #1d4ed8;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+}
+
+.vn-ai-chip-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* --- Sprint 3 Phase 7.4 & 7.5: Live Ops Grid, Settings & Department Pills --- */
+
+.vn-ops-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.9rem;
+}
+
+.vn-ops-tile {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  text-align: left;
+  display: grid;
+  gap: 0.35rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.vn-ops-tile:hover {
+  border-color: var(--blue);
+  box-shadow: 0 6px 18px rgba(39, 88, 194, 0.08);
+}
+
+.vn-ops-value {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.vn-settings-form {
+  display: grid;
+  gap: 1.1rem;
+  max-width: 640px;
+}
+
+.vn-setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.vn-setting-title {
+  font-weight: 700;
+  color: var(--navy);
+  display: block;
+}
+
+.vn-switch-checkbox {
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+}
+
+.vn-dept-checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.vn-checkbox-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f8fafd;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+
+/* Sprint 3 Phase 6 integrated workspace */
+.vn-phase6 { max-width: 1080px; margin: 28px auto; padding: 0 20px 40px; color: #172033; }
+.vn-phase6-header, .vn-phase6-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.vn-phase6-header { padding: 24px; border-radius: 18px; background: #f1f5fb; margin-bottom: 18px; }
+.vn-phase6-header h1 { margin: 4px 0 8px; font-size: clamp(24px, 4vw, 34px); }
+.vn-phase6-header p { margin: 0; }
+.vn-phase6-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .12em; color: #315b91; }
+.vn-phase6-demo, .vn-phase6-status { border-radius: 999px; background: #e2edff; color: #244d80; padding: 7px 11px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.vn-phase6-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.vn-phase6-tabs button, .vn-phase6-action, .vn-phase6-secondary { border: 0; border-radius: 10px; padding: 10px 15px; cursor: pointer; font-weight: 700; }
+.vn-phase6-tabs button { background: #eef1f6; color: #27364c; }
+.vn-phase6-tabs button.active, .vn-phase6-action { background: #1d4778; color: white; }
+.vn-phase6-secondary { background: #f1f3f6; color: #27364c; }
+.vn-phase6-panel { background: white; border: 1px solid #e1e6ee; border-radius: 16px; padding: 22px; box-shadow: 0 5px 20px #152b4a0c; }
+.vn-phase6-panel h2 { margin-top: 0; }
+.vn-phase6-muted { color: #667085; font-size: 13px; }
+.vn-phase6-order { border: 1px solid #e5e9f0; border-radius: 13px; padding: 16px; margin-top: 14px; }
+.vn-phase6-order p { margin: 12px 0; }
+.vn-phase6-progress { height: 7px; background: #e9edf3; border-radius: 99px; overflow: hidden; margin: 14px 0; }
+.vn-phase6-progress span { display: block; height: 100%; background: #2e8b70; }
+.vn-phase6-link { border: 0; background: transparent; color: #245b9a; cursor: pointer; font-weight: 700; padding: 5px 0; }
+.vn-phase6-link.danger { color: #b42318; }
+.vn-phase6-label { display: grid; gap: 8px; max-width: 340px; margin: 18px 0; font-weight: 700; }
+.vn-phase6-label select { border: 1px solid #cbd3df; border-radius: 9px; padding: 10px; background: white; }
+.vn-phase6-total-line { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid #edf0f4; }
+.vn-phase6-total-line.grand { font-size: 18px; border-bottom: 0; }
+.vn-phase6-notice { padding: 12px; border-radius: 10px; background: #fff7e6; color: #805b16; font-size: 13px; }
+.vn-phase6-success { color: #137547; font-weight: 700; }
+.vn-phase6-error { color: #b42318; font-weight: 700; }
+.vn-phase6-receipt { max-width: 440px; padding: 20px; margin: 16px 0; border: 1px dashed #aab4c2; border-radius: 12px; }
+.vn-phase6-receipt h3 { text-align: center; letter-spacing: .12em; }
+.vn-phase6-footer { color: #667085; font-size: 12px; margin-top: 18px; }
+@media (max-width: 600px) { .vn-phase6-header { align-items: flex-start; flex-direction: column; } .vn-phase6-panel { padding: 16px; } }
+
+/* ==========================================================================
+   Global Mobile & Desktop Responsive Alignment Polish (Sprint 1, 2 & 3)
+   ========================================================================== */
+
+/* Clean alignment for filter bars & date/select controls */
+.vn-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  padding: 1rem 1.25rem;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.vn-filter-bar label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #475569;
+  min-width: 140px;
+}
+
+.vn-filter-bar input[type="date"],
+.vn-filter-bar input[type="text"],
+.vn-filter-bar input[type="search"],
+.vn-filter-bar select {
+  height: 40px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.9rem;
+}
+
+/* Crisp AI suggestion chip spacing */
+.vn-ai-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  color: #3730a3;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Elevated ticket & open-bill cards */
+.vn-ticket-card,
+.vn-open-bill-card {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  gap: 0.65rem;
+}
+
+.vn-ticket-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+/* Scrollable tables so nothing overflows on mobile */
+.table-wrap,
+.vn-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Mobile-first responsive rules */
+@media (max-width: 768px) {
+  .vn-embedded-header {
+    padding: 0.85rem 1rem;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .vn-topbar-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .vn-filter-bar {
+    padding: 0.85rem 1rem;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .vn-filter-bar label {
+    min-width: 100%;
+    width: 100%;
+  }
+
+  .vn-queue-board {
+    grid-template-columns: 1fr !important;
+  }
+
+  .vn-ticket-actions > button {
+    flex: 1 1 auto;
+  }
+
+  .vn-open-bill-card {
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+
+  .vn-open-bill-card button {
+    width: 100%;
+  }
+
+  .vn-notif-popover {
+    position: fixed;
+    left: 1rem;
+    right: 1rem;
+    top: 4.5rem;
+    width: auto !important;
+    max-width: none !important;
+    z-index: 60;
+  }
+}
+
+@media (max-width: 480px) {
+  .vn-embedded-tab {
+    padding: 0.45rem 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  .vn-embedded-title {
+    font-size: 1.15rem;
+  }
+}
+
+/* ==========================================================================
+   Sprint 3 Breathing Room, Location Settings Card & Unified UI Polish
+   ========================================================================== */
+
+/* Unified card wrapper for Sprint 3 staff pages */
+.vn-embedded-main .content-area > *,
+.vn-embedded-main section > .vn-panel,
+.vn-embedded-main .vn-card,
+.vn-embedded-main .vn-section-card {
+  animation: vnEnterSubtle 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Location Settings & Sprint 3 form alignment */
+.vn-settings-form,
+.vn-form-grid,
+.vn-embedded-main form {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.vn-embedded-main form label,
+.vn-settings-row label,
+.vn-field label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.vn-embedded-main form input[type="text"],
+.vn-embedded-main form input[type="number"],
+.vn-embedded-main form input[type="date"],
+.vn-embedded-main form input[type="search"],
+.vn-embedded-main form select,
+.vn-embedded-main form textarea {
+  width: 100%;
+  max-width: 420px;
+  min-height: 42px;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.92rem;
+}
+
+.vn-embedded-main form input:focus,
+.vn-embedded-main form select:focus,
+.vn-embedded-main form textarea:focus {
+  border-color: var(--indigo);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+  outline: none;
+}
+
+.vn-settings-card,
+.vn-embedded-main .vn-panel {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Recovery Panel & Audit History spacing */
+.vn-embedded-main .vn-action-row,
+.vn-embedded-main .vn-toolbar,
+.vn-embedded-main .vn-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0.75rem 0 1.25rem;
+}
+
+.vn-embedded-main table td,
+.vn-embedded-main table th {
+  padding: 0.9rem 1rem !important;
+  vertical-align: middle;
+  line-height: 1.45;
+}
+
+.vn-embedded-main table td button + button {
+  margin-left: 0.5rem;
+}
+
+.vn-embedded-main .vn-audit-item,
+.vn-embedded-main .vn-audit-list li {
+  padding: 0.85rem 1rem;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 0.6rem;
+  line-height: 1.5;
+}
+
+/* Clean compact AI-generated badge inside Staff Orders */
+.vn-ai-badge,
+.vn-ai-box {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+  padding: 0.5rem 0.7rem;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: #1e293b;
+}
+
+.vn-ai-label {
+  display: inline-block;
+  width: fit-content;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  background: #4f46e5;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Mobile responsiveness for forms & tables */
+@media (max-width: 768px) {
+  .vn-settings-card,
+  .vn-embedded-main .vn-panel {
+    padding: 1.1rem;
+    border-radius: 14px;
+  }
+
+  .vn-embedded-main form input[type="text"],
+  .vn-embedded-main form input[type="number"],
+  .vn-embedded-main form input[type="date"],
+  .vn-embedded-main form input[type="search"],
+  .vn-embedded-main form select,
+  .vn-embedded-main form textarea {
+    max-width: 100%;
+  }
+
+  .vn-embedded-main table td button + button {
+    margin-left: 0;
+    margin-top: 0.4rem;
+  }
+}
+
+/* ==========================================================================
+   Sprint 3 Core Layout Classes (Live Ops Grid, Toolbars, Tables, Timeline)
+   ========================================================================== */
+
+.vn-stack {
+  display: grid;
+  gap: 1.25rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.vn-section-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.25;
+}
+
+.vn-subheading {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.vn-page-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.25rem;
+  width: 100%;
+}
+
+.vn-page-toolbar p.muted {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.vn-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+/* Crisp responsive Live Operations KPI Grid */
+.vn-ops-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  width: 100%;
+}
+
+.vn-ops-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 1.25rem 1.35rem;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.vn-ops-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(79, 70, 229, 0.35);
+}
+
+.vn-ops-value {
+  font-family: var(--display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+}
+
+/* Card container for Recovery, Reconciliation, Audit History, Settings */
+.panel-card,
+.vn-table-card {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1.25rem 1.4rem;
+  box-shadow: var(--shadow-sm);
+  width: 100%;
+  min-width: 0;
+}
+
+.vn-table-card {
+  padding: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Clean Staff Orders & Recovery action button rows */
+.vn-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.vn-row-actions > button {
+  margin: 0 !important;
+  white-space: nowrap;
+}
+
+/* Clean Recovery Audit Timeline with proper line spacing */
+.vn-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.vn-timeline-item {
+  position: relative;
+  padding: 0.85rem 1rem 0.85rem 1.15rem;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--indigo);
+  border-radius: 10px;
+  display: grid;
+  gap: 0.3rem;
+  line-height: 1.5;
+}
+
+.vn-timeline-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+  color: #0f172a;
+}
+
+/* Consistent tab/pill bar styling inside embedded StaffPortal */
+.vn-embedded-tabs {
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+/* Responsive mobile & tablet overrides */
+@media (max-width: 768px) {
+  .vn-page-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .vn-toolbar-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .vn-ops-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .vn-ops-tile {
+    padding: 1rem;
+  }
+
+  .vn-ops-value {
+    font-size: 1.6rem;
+  }
+
+  .panel-card {
+    padding: 1rem;
+  }
+
+  .vn-embedded-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .vn-ops-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Executive Slate + Royal Blue Refresh & Single-Row Clean Tab Bar
+   ========================================================================== */
+
+:root {
+  --blue: #2563eb;
+  --blue-deep: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --indigo: #2563eb;
+  --indigo-soft: #eff6ff;
+  --indigo-deep: #1d4ed8;
+  --canvas: #f4f6f9;
+  --line: #e5e7eb;
+  --line-strong: #d1d5db;
+}
+
+body {
+  background: #f4f6f9;
+  color: #0f172a;
+}
+
+/* Crisp solid primary buttons (no flashy gradients) */
+.primary-button {
+  background: #0f172a;
+  color: #ffffff;
+  border: 1px solid #0f172a;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+}
+
+.primary-button:hover:not(:disabled) {
+  background: #1e293b;
+  border-color: #1e293b;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+}
+
+/* Clean sidebar active state */
+.sidebar .nav-item.selected {
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+}
+
+/* Single-row, sleek underline tab bar (never wraps onto 2 awkward rows) */
+.vn-embedded-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.25rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 0.5rem;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.vn-embedded-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.vn-embedded-tab {
+  position: relative;
+  flex: 0 0 auto;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #64748b;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0.8rem 0.85rem;
+  border-radius: 0;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.vn-embedded-tab:hover:not(.is-active) {
+  background: transparent;
+  color: #0f172a;
+}
+
+.vn-embedded-tab.is-active {
+  background: transparent;
+  color: #2563eb;
+  border-bottom-color: #2563eb;
+  box-shadow: none;
+}
+
+/* Compact, unobtrusive embedded utility header */
+.vn-embedded-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.vn-embedded-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* Executive Live Operations KPI grid */
+.vn-ops-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+}
+
+.vn-ops-tile {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-top: 3px solid #2563eb;
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.vn-ops-tile:hover {
+  border-color: #cbd5e1;
+  border-top-color: #1d4ed8;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07);
+}
+
+.vn-ops-tile .stat-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+}
+
+.vn-ops-value {
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.vn-ops-tile .stat-note {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+/* Remove pastel tinted header banners in favor of crisp neutral cards */
+.page-header-card,
+.section-header-card,
+.welcome-row {
+  background: #ffffff !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+
+/* Calm AI chip to match royal blue palette */
+.vn-ai-badge,
+.vn-ai-box,
+.vn-ai-chip {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e40af;
+}
+
+.vn-ai-label {
+  background: #2563eb;
+}
+
+/* ==========================================================================
+   Full-Width Tight Layout (No Blank Gaps) & Dramatic Smooth Motion
+   ========================================================================== */
+
+/* Eliminate awkward blank left/right/top gaps inside Venue Operations */
+.content-area {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 1.15rem 1.5rem 2rem !important;
+}
+
+.vn-embedded-portal,
+.vn-embedded-main,
+.vn-embedded-main .content-area,
+.vn-embedded-main .vn-stack {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+.vn-embedded-main .content-area {
+  padding: 0 !important;
+}
+
+.vn-embedded-portal {
+  gap: 0.75rem !important;
+}
+
+.vn-embedded-main {
+  gap: 0.75rem !important;
+}
+
+.vn-embedded-header {
+  padding: 0.6rem 1.1rem !important;
+  margin: 0 !important;
+}
+
+.vn-page-toolbar {
+  margin: 0 !important;
+  padding: 0.25rem 0 !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+}
+
+/* Dramatic yet smooth spring-like keyframes */
+@keyframes vnDramaticRise {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.005);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes vnTabUnderline {
+  from {
+    transform: scaleX(0);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes vnAccentGlow {
+  0%, 100% {
+    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.22);
+  }
+  50% {
+    box-shadow: 0 4px 18px rgba(37, 99, 235, 0.42);
+  }
+}
+
+/* Tab bar animated underline indicator */
+.vn-embedded-tab.is-active {
+  border-bottom-color: transparent !important;
+}
+
+.vn-embedded-tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(90deg, #2563eb, #0ea5e9);
+  transform-origin: center;
+  animation: vnTabUnderline 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Dramatic staggered entrance for KPI tiles & cards */
+.vn-ops-tile,
+.panel-card,
+.vn-table-card,
+.vn-ticket-card,
+.vn-open-bill-card {
+  animation: vnDramaticRise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+.vn-ops-grid .vn-ops-tile:nth-child(2) { animation-delay: 0.05s !important; }
+.vn-ops-grid .vn-ops-tile:nth-child(3) { animation-delay: 0.1s !important; }
+.vn-ops-grid .vn-ops-tile:nth-child(4) { animation-delay: 0.15s !important; }
+.vn-ops-grid .vn-ops-tile:nth-child(5) { animation-delay: 0.2s !important; }
+.vn-ops-grid .vn-ops-tile:nth-child(6) { animation-delay: 0.25s !important; }
+.vn-ops-grid .vn-ops-tile:nth-child(7) { animation-delay: 0.3s !important; }
+
+/* Dramatic hover lift & glow on KPI tiles */
+.vn-ops-tile {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.22s ease !important;
+}
+
+.vn-ops-tile:hover {
+  transform: translateY(-4px) scale(1.015) !important;
+  box-shadow: 0 14px 30px -8px rgba(37, 99, 235, 0.22), 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+  border-color: rgba(37, 99, 235, 0.35) !important;
+}
+
+.vn-ops-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, #2563eb, #0ea5e9, #2563eb);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vn-ops-tile:hover::before {
+  transform: scaleX(1);
+}
+
+/* Active sidebar item subtle glow */
+.sidebar .nav-item.selected {
+  animation: vnAccentGlow 3.2s ease-in-out infinite;
+}
+
+/* Primary button punchy hover */
+.primary-button:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.01) !important;
+}
+
+@media (max-width: 768px) {
+  .content-area {
+    padding: 0.85rem 0.9rem 1.5rem !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vn-embedded-tab.is-active::after,
+  .vn-ops-tile,
+  .panel-card,
+  .vn-table-card,
+  .vn-ticket-card,
+  .vn-open-bill-card,
+  .sidebar .nav-item.selected {
+    animation: none !important;
+  }
+  .vn-ops-tile:hover,
+  .primary-button:hover:not(:disabled) {
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   Unified Venue Operations UI & Dramatic Animations Across All Pages
+   ========================================================================== */
+
+/* Apply exact dramatic spring entrance to Sprint 1, 2 & Customer cards */
+.stat-card,
+.action-tile,
+.vn-menu-card,
+.vn-order-card,
+.vn-order-history-card,
+.table-card,
+.welcome-row,
+.page-header-card,
+.section-header-card {
+  animation: vnDramaticRise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  position: relative;
+  overflow: hidden;
+  background: #ffffff !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.22s ease !important;
+}
+
+/* Staggered delays matching Live Operations grid */
+.stat-grid .stat-card:nth-child(2),
+.action-grid .action-tile:nth-child(2) { animation-delay: 0.05s !important; }
+.stat-grid .stat-card:nth-child(3),
+.action-grid .action-tile:nth-child(3) { animation-delay: 0.1s !important; }
+.stat-grid .stat-card:nth-child(4),
+.action-grid .action-tile:nth-child(4) { animation-delay: 0.15s !important; }
+.action-grid .action-tile:nth-child(5) { animation-delay: 0.2s !important; }
+.action-grid .action-tile:nth-child(6) { animation-delay: 0.25s !important; }
+.action-grid .action-tile:nth-child(7) { animation-delay: 0.3s !important; }
+.action-grid .action-tile:nth-child(8) { animation-delay: 0.35s !important; }
+
+/* Animated blue-to-cyan top accent sweep on hover */
+.stat-card::before,
+.action-tile::before,
+.vn-menu-card::before,
+.vn-order-history-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, #2563eb, #0ea5e9, #2563eb);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stat-card:hover::before,
+.action-tile:hover::before,
+.vn-menu-card:hover::before,
+.vn-order-history-card:hover::before {
+  transform: scaleX(1);
+}
+
+/* Matching hover lift & soft royal blue glow */
+.stat-card:hover,
+.action-tile:hover,
+.vn-menu-card:hover,
+.vn-order-history-card:hover {
+  transform: translateY(-4px) scale(1.015) !important;
+  box-shadow: 0 14px 30px -8px rgba(37, 99, 235, 0.22), 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+  border-color: rgba(37, 99, 235, 0.35) !important;
+}
+
+/* Permanent royal blue top border on primary KPI stat cards */
+.stat-card {
+  border-top: 3px solid #2563eb !important;
+}
+
+/* Consistent typography inside stat & action cards */
+.stat-card .stat-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+}
+
+.stat-card strong {
+  color: #0f172a;
+}
+
+.stat-card .stat-note {
+  color: #64748b;
+}
+
+/* Smooth full-width table rows on all Sprint 1 & 2 pages */
+.table-wrap,
+.vn-table-card {
+  border-radius: 12px !important;
+  border: 1px solid #e5e7eb !important;
+  background: #ffffff !important;
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .stat-card,
+  .action-tile,
+  .vn-menu-card,
+  .vn-order-card,
+  .vn-order-history-card,
+  .table-card,
+  .welcome-row,
+  .page-header-card,
+  .section-header-card {
+    animation: none !important;
+  }
+  .stat-card:hover,
+  .action-tile:hover,
+  .vn-menu-card:hover,
+  .vn-order-history-card:hover {
+    transform: none !important;
+  }
+  .stat-card::before,
+  .action-tile::before,
+  .vn-menu-card::before,
+  .vn-order-history-card::before {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Segmented Menu Bar for Venue Operations (Clean Apple/Linear Style)
+   ========================================================================== */
+
+.vn-embedded-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.25rem;
+  overflow-x: auto;
+  padding: 0.3rem;
+  background: #e9eef5;
+  border: 1px solid #dbe2ec;
+  border-radius: 12px;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.vn-embedded-tab {
+  border: none !important;
+  border-bottom: none !important;
+  background: transparent;
+  color: #475569;
+  font-size: 0.83rem;
+  font-weight: 600;
+  padding: 0.5rem 0.9rem;
+  border-radius: 9px !important;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+}
+
+.vn-embedded-tab:hover:not(.is-active) {
+  background: rgba(255, 255, 255, 0.65);
+  color: #0f172a;
+}
+
+.vn-embedded-tab.is-active {
+  background: #ffffff !important;
+  color: #2563eb !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+}
+
+.vn-embedded-tab.is-active::after {
+  display: none !important;
+}
+
+/* ==========================================================================
+   FINAL AUTHORITATIVE ANIMATION OVERRIDE (Exact Venue Operations Motion)
+   Replaces all old vnEnterSubtle / static rules across the ENTIRE app
+   ========================================================================== */
+
+.content-area,
+.vn-customer-shell,
+.topbar-title h1,
+.topbar-title .crumb,
+.empty-state,
+.vn-empty-state,
+.table-wrap,
+.panel-card,
+.stat-card,
+.action-tile,
+.welcome-row,
+.page-header-card,
+.section-header-card,
+.vn-ops-tile,
+.vn-table-card,
+.vn-ticket-card,
+.vn-open-bill-card,
+.vn-menu-card,
+.vn-order-card,
+.vn-order-history-card {
+  animation: vnDramaticRise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+/* Staggered timing matching Venue Operations */
+.stat-grid > *:nth-child(1),
+.action-grid > *:nth-child(1),
+.vn-ops-grid > *:nth-child(1) { animation-delay: 0.02s !important; }
+.stat-grid > *:nth-child(2),
+.action-grid > *:nth-child(2),
+.vn-ops-grid > *:nth-child(2) { animation-delay: 0.07s !important; }
+.stat-grid > *:nth-child(3),
+.action-grid > *:nth-child(3),
+.vn-ops-grid > *:nth-child(3) { animation-delay: 0.12s !important; }
+.stat-grid > *:nth-child(4),
+.action-grid > *:nth-child(4),
+.vn-ops-grid > *:nth-child(4) { animation-delay: 0.17s !important; }
+.action-grid > *:nth-child(5),
+.vn-ops-grid > *:nth-child(5) { animation-delay: 0.22s !important; }
+.action-grid > *:nth-child(6),
+.vn-ops-grid > *:nth-child(6) { animation-delay: 0.27s !important; }
+
+/* Consistent hover lift + royal blue glow on every card across all pages */
+.stat-card:hover,
+.action-tile:hover,
+.vn-ops-tile:hover,
+.vn-menu-card:hover,
+.vn-order-history-card:hover,
+.vn-ticket-card:hover,
+.vn-open-bill-card:hover {
+  transform: translateY(-4px) scale(1.015) !important;
+  box-shadow: 0 14px 30px -8px rgba(37, 99, 235, 0.22), 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+  border-color: rgba(37, 99, 235, 0.35) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content-area,
+  .vn-customer-shell,
+  .topbar-title h1,
+  .topbar-title .crumb,
+  .empty-state,
+  .vn-empty-state,
+  .table-wrap,
+  .panel-card,
+  .stat-card,
+  .action-tile,
+  .welcome-row,
+  .page-header-card,
+  .section-header-card,
+  .vn-ops-tile,
+  .vn-table-card,
+  .vn-ticket-card,
+  .vn-open-bill-card,
+  .vn-menu-card,
+  .vn-order-card,
+  .vn-order-history-card {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Modal Scroll Fix, Clean Select Focus & Remove Left-to-Right Motion
+   ========================================================================== */
+
+/* 1. Always allow smooth vertical scrolling inside modals & backdrops */
+.vn-modal-backdrop,
+.modal-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow-y: auto !important;
+  padding: 1.5rem 1rem !important;
+  z-index: 1000 !important;
+}
+
+.vn-modal,
+.modal-card,
+.vn-modal-card {
+  width: 100%;
+  max-height: calc(100vh - 3rem) !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  margin: auto !important;
+  border-radius: 16px !important;
+}
+
+.vn-modal-body {
+  overflow-y: auto !important;
+  max-height: calc(100vh - 10rem);
+  padding-right: 0.25rem;
+}
+
+/* 2. Remove double focus ring on Active location / select dropdowns */
+.location-control select,
+select {
+  appearance: auto;
+  outline: none !important;
+  border: 1px solid #d1d5db !important;
+  border-radius: 10px !important;
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  padding: 0.55rem 0.85rem !important;
+  font-size: 0.9rem !important;
+  font-weight: 500 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.location-control select:focus,
+.location-control select:focus-visible,
+select:focus,
+select:focus-visible {
+  outline: none !important;
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16) !important;
+}
+
+/* 3. Remove all left-to-right hover sweeps & horizontal slide animations */
+.stat-card::before,
+.action-tile::before,
+.vn-ops-tile::before,
+.vn-menu-card::before,
+.vn-order-history-card::before {
+  display: none !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+.topbar-title h1,
+.topbar-title .crumb,
+.action-tile:hover svg:last-child,
+.sidebar .nav-item:hover:not(.selected) {
+  transform: none !important;
+}
+
+/* Keep clean vertical-only upward entrance on all pages */
+.content-area,
+.vn-customer-shell,
+.topbar-title h1,
+.topbar-title .crumb,
+.empty-state,
+.vn-empty-state,
+.table-wrap,
+.panel-card,
+.stat-card,
+.action-tile,
+.welcome-row,
+.page-header-card,
+.section-header-card,
+.vn-ops-tile,
+.vn-table-card,
+.vn-ticket-card,
+.vn-open-bill-card,
+.vn-menu-card,
+.vn-order-card,
+.vn-order-history-card {
+  animation: vnDramaticRise 0.38s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+/* ==========================================================================
+   Neutralize ALL Horizontal Slide Keyframes (Zero Left-to-Right Motion)
+   ========================================================================== */
+
+@keyframes vnSlideInLeft {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vnSlideInRight {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sidebar .nav-item,
+.sidebar .nav-item:hover,
+.action-tile svg:last-child,
+.action-tile:hover svg:last-child {
+  transform: none !important;
+}
+
+.main-panel {
+  animation: none !important;
+}
+
+/* ==========================================================================
+   Disable Animations on Non-Venue-Operations Dashboard Pages
+   (Keep animations strictly inside .vn-embedded-portal / Venue Operations)
+   ========================================================================== */
+
+.content-area,
+.topbar-title h1,
+.topbar-title .crumb,
+.stat-card,
+.action-tile,
+.welcome-row,
+.page-header-card,
+.section-header-card,
+.table-wrap,
+.table-card,
+.empty-state,
+.vn-empty-state {
+  animation: none !important;
+  transition: none !important;
+}
+
+.stat-card:hover,
+.action-tile:hover {
+  transform: none !important;
+}
+
+/* Re-enable clean animations strictly inside Venue Operations */
+.vn-embedded-portal .vn-ops-tile,
+.vn-embedded-portal .panel-card,
+.vn-embedded-portal .vn-table-card,
+.vn-embedded-portal .vn-ticket-card,
+.vn-embedded-portal .vn-open-bill-card {
+  animation: vnDramaticRise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.22s ease !important;
+}

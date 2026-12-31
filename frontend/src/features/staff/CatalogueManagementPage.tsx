@@ -4,8 +4,10 @@ import {
   ApiClientError,
   createMenuItem,
   getStaffCatalogue,
+  getStaffStock,
   toggleMenuItemAvailability,
-  updateMenuItem
+  updateMenuItem,
+  updateStaffStock
 } from "../../services/apiClient";
 import { formatInrFromPaise, parseRupeesToPaise } from "../../utils/format";
 import Alert from "../../components/shared/Alert";
@@ -29,6 +31,7 @@ interface FormErrors {
   category?: string;
   department?: string;
   sortOrder?: string;
+  stockCount?: string;
 }
 
 export default function CatalogueManagementPage({
@@ -53,6 +56,8 @@ export default function CatalogueManagementPage({
   const [dietaryTags, setDietaryTags] = useState<string[]>([]);
   const [available, setAvailable] = useState(true);
   const [sortOrder, setSortOrder] = useState("1");
+  const [stockByItem, setStockByItem] = useState<Record<string, number | null>>({});
+  const [stockCountInput, setStockCountInput] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FormErrors>({});
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -61,8 +66,16 @@ export default function CatalogueManagementPage({
     setLoading(true);
     setError(null);
     try {
-      const list = await getStaffCatalogue(venueId);
+      const [list, stockList] = await Promise.all([
+        getStaffCatalogue(venueId),
+        getStaffStock(venueId).catch(() => [])
+      ]);
       setItems(list);
+      const stockMap: Record<string, number | null> = {};
+      for (const s of stockList) {
+        stockMap[s.menuItemId] = s.quantity;
+      }
+      setStockByItem(stockMap);
     } catch (err) {
       if (err instanceof ApiClientError) {
         setError({
@@ -104,6 +117,7 @@ export default function CatalogueManagementPage({
     setDietaryTags([]);
     setAvailable(true);
     setSortOrder(String(items.length + 1));
+    setStockCountInput("");
     setFieldErrors({});
     setSubmitError("");
     setModalOpen(true);
@@ -119,6 +133,8 @@ export default function CatalogueManagementPage({
     setDietaryTags(item.dietaryTags);
     setAvailable(item.available);
     setSortOrder(String(item.sortOrder));
+    const currentStock = stockByItem[item.id];
+    setStockCountInput(currentStock === null || currentStock === undefined ? "" : String(currentStock));
     setFieldErrors({});
     setSubmitError("");
     setModalOpen(true);
@@ -148,6 +164,13 @@ export default function CatalogueManagementPage({
       errs.sortOrder = "Sort order must be a whole number (0 or greater).";
     }
 
+    const trimmedStock = stockCountInput.trim();
+    if (trimmedStock !== "") {
+      if (!/^\d+$/.test(trimmedStock) || Number(trimmedStock) < 0) {
+        errs.stockCount = "Stock count must be 0 or greater, or leave empty for unlimited.";
+      }
+    }
+
     return errs;
   }
 
@@ -174,12 +197,17 @@ export default function CatalogueManagementPage({
     };
 
     try {
+      const parsedStock = stockCountInput.trim() === "" ? null : Number(stockCountInput.trim());
       if (editingItem) {
         const updated = await updateMenuItem(editingItem.id, payload);
+        await updateStaffStock(updated.id, parsedStock).catch(() => {});
+        setStockByItem((prev) => ({ ...prev, [updated.id]: parsedStock }));
         setItems((prev) => prev.map((i) => (i.id === updated.id ? updated : i)));
         setSuccessMsg(`"${updated.name}" updated.`);
       } else {
         const created = await createMenuItem(payload);
+        await updateStaffStock(created.id, parsedStock).catch(() => {});
+        setStockByItem((prev) => ({ ...prev, [created.id]: parsedStock }));
         setItems((prev) => [...prev, created].sort((a, b) => a.sortOrder - b.sortOrder));
         setSuccessMsg(`"${created.name}" added to the menu.`);
       }
@@ -199,7 +227,7 @@ export default function CatalogueManagementPage({
     setTogglingId(item.id);
     setError(null);
     try {
-      const updated = await toggleMenuItemAvailability(venueId, item.id, !item.available);
+      const updated = await toggleMenuItemAvailability(item.id, !item.available);
       setItems((prev) => prev.map((i) => (i.id === item.id ? updated : i)));
       setSuccessMsg(
         `${updated.name} is now ${updated.available ? "available" : "unavailable"}.`
@@ -307,6 +335,7 @@ export default function CatalogueManagementPage({
                 <th scope="col">Category</th>
                 <th scope="col">Department</th>
                 <th scope="col">Price</th>
+                <th scope="col">Stock</th>
                 <th scope="col">Available</th>
                 <th scope="col">Actions</th>
               </tr>
@@ -332,6 +361,18 @@ export default function CatalogueManagementPage({
                     <span className="vn-pill vn-pill-dept">{item.department}</span>
                   </td>
                   <td>{formatInrFromPaise(item.pricePaise)}</td>
+                  <td>
+                    {stockByItem[item.id] === 0 ? (
+                      <span className="vn-badge vn-badge-danger">
+                        <span className="vn-badge-icon" aria-hidden="true">✕</span>
+                        <span className="vn-badge-text">Sold out</span>
+                      </span>
+                    ) : stockByItem[item.id] !== undefined && stockByItem[item.id] !== null ? (
+                      <span>{stockByItem[item.id]} left</span>
+                    ) : (
+                      <span className="muted">Unlimited</span>
+                    )}
+                  </td>
                   <td>
                     <button
                       type="button"
@@ -445,6 +486,29 @@ export default function CatalogueManagementPage({
                 </span>
               )}
             </div>
+          </div>
+
+          <div className="vn-form-group">
+            <label htmlFor="cat-stock">Stock count (optional)</label>
+            <input
+              id="cat-stock"
+              type="number"
+              min={0}
+              className="vn-touch-target"
+              value={stockCountInput}
+              onChange={(e) => setStockCountInput(e.target.value)}
+              placeholder="Unlimited"
+              aria-invalid={Boolean(fieldErrors.stockCount)}
+              aria-describedby={fieldErrors.stockCount ? "cat-stock-err" : "cat-stock-help"}
+            />
+            <span id="cat-stock-help" className="muted">
+              Leave empty for unlimited.
+            </span>
+            {fieldErrors.stockCount && (
+              <span id="cat-stock-err" className="inline-error" role="alert">
+                {fieldErrors.stockCount}
+              </span>
+            )}
           </div>
 
           <div className="vn-form-row">

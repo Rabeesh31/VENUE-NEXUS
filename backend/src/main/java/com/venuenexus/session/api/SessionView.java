@@ -1,29 +1,24 @@
 package com.venuenexus.session.api;
 
-import com.venuenexus.session.entity.SessionEndReason;
-import com.venuenexus.session.entity.SessionState;
 import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Immutable read projection of {@link com.venuenexus.session.entity.CustomerSession}.
+ * Read-only snapshot of a customer session without raw identifiers or credentials.
  */
 public record SessionView(
         UUID sessionId,
         UUID tenantId,
         UUID venueId,
         UUID resourceId,
-        UUID qrCredentialId,
-        UUID otpChallengeId,
-        String mobileMasked,
+        String maskedMobile,
         SessionState state,
+        EndReason endReason,
         UUID confirmedBy,
+        Instant createdAt,
         Instant activatedAt,
         Instant lastActivityAt,
         Instant expiresAt,
-        Instant endedAt,
-        SessionEndReason endReason,
-        Long version,
-        Instant createdAt
+        Instant endedAt
 ) {
 }

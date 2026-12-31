@@ -17,6 +17,7 @@ import type {
   VenueTableResource
 } from "../types/domain";
 import { generateUuid } from "../utils/format";
+import { handleSprint3MockRequest, resetSprint3MockState } from "./mockSprint3";
 
 export class MockApiError extends Error {
   errorData: ApiErrorData;
@@ -284,6 +285,7 @@ let state: MockState = createInitialState();
 
 export function resetMockState(): void {
   state = createInitialState();
+  resetSprint3MockState();
 }
 
 export function getMockStateSnapshot(): MockState {
@@ -388,6 +390,18 @@ export async function handleMockRequest<T>(
   const pathname = url.pathname;
   const traceId = options.traceId;
   const body = options.body ? JSON.parse(String(options.body)) : null;
+
+  const sprint3Result = await handleSprint3MockRequest<T>(
+    pathname,
+    url,
+    method,
+    body,
+    new Headers(options.headers),
+    traceId
+  );
+  if (sprint3Result.handled) {
+    return sprint3Result.data;
+  }
 
   // --- CUSTOMER SESSION ---
   if (pathname === "/api/v1/customer/session" && method === "GET") {

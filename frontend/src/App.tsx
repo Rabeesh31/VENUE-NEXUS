@@ -50,8 +50,11 @@ export default function App() {
         if (active) setCheckingSession(false);
       });
 
+    const onAuthExpired = () => setUser(null);
+    window.addEventListener("vn:auth-expired", onAuthExpired);
     return () => {
       active = false;
+      window.removeEventListener("vn:auth-expired", onAuthExpired);
     };
   }, []);
 

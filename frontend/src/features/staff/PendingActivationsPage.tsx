@@ -125,13 +125,9 @@ export default function PendingActivationsPage({
     setError(null);
     setSuccessMsg("");
     try {
-      await confirmTableActivation(item.sessionId, item.version);
+      const updated = await confirmTableActivation(item.sessionId, item.version);
       setRequests((prev) =>
-        prev.map((r) =>
-          r.sessionId === item.sessionId
-            ? { ...r, status: "ALREADY_HANDLED", handledReason: "Already handled" }
-            : r
-        )
+        prev.map((r) => (r.sessionId === item.sessionId ? updated : r))
       );
       const msg = `${item.tableName} confirmed and activated.`;
       setSuccessMsg(msg);
@@ -186,18 +182,14 @@ export default function PendingActivationsPage({
     setRejectError("");
 
     try {
-      await rejectTableActivation(
+      const updated = await rejectTableActivation(
         rejectTarget.sessionId,
         rejectTarget.version,
         rejectReason,
         rejectNote
       );
       setRequests((prev) =>
-        prev.map((r) =>
-          r.sessionId === rejectTarget.sessionId
-            ? { ...r, status: "ALREADY_HANDLED", handledReason: "Rejected" }
-            : r
-        )
+        prev.map((r) => (r.sessionId === rejectTarget.sessionId ? updated : r))
       );
       const msg = `Request for ${rejectTarget.tableName} rejected.`;
       setSuccessMsg(msg);

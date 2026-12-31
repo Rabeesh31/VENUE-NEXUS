@@ -75,11 +75,11 @@ describe("Sprint 1 and Sprint 2 application integration", () => {
     expect(await screen.findByRole("heading", { name: "Overview" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Venue Operations" }));
 
-    expect(await screen.findByRole("heading", { name: "Guest Check-ins" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Staff Orders" })).toBeInTheDocument();
     expect(screen.getByLabelText("Active venue")).toHaveValue("venue-1");
-    await user.click(screen.getByRole("button", { name: "Tables & QR" }));
-    expect(await screen.findByRole("heading", { name: "Venue & Tables" })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Menu Catalogue" }));
+    await user.click(screen.getByRole("button", { name: /Venue & Tables/i }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Venue & Tables" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Catalogue/i }));
     expect(await screen.findByRole("heading", { name: "Catalogue Management" })).toBeInTheDocument();
   });
 });

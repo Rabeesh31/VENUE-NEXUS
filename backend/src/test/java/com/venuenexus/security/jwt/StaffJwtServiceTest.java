@@ -215,6 +215,31 @@ class StaffJwtServiceTest {
                 .satisfies(ex -> assertThat(((ApiException) ex).getErrorCode()).isEqualTo(ErrorCode.AUTH_TOKEN_INVALID));
     }
 
+    @Test
+    void testEncryptedJweToken_ThrowsAuthTokenInvalid() {
+        SecretKey jweKey = Jwts.ENC.A256GCM.key().build();
+        String jweToken = Jwts.builder()
+                .id(UUID.randomUUID().toString())
+                .issuer("venue-nexus")
+                .audience().add("venue-nexus-staff").and()
+                .issuedAt(Date.from(BASE_TIME))
+                .expiration(Date.from(BASE_TIME.plus(Duration.ofMinutes(15))))
+                .claim(StaffJwtService.CLAIM_UID, UUID.randomUUID().toString())
+                .claim(StaffJwtService.CLAIM_TYP, "STAFF")
+                .claim(StaffJwtService.CLAIM_ROL, "STAFF")
+                .compressWith(Jwts.ZIP.DEF)
+                .encryptWith(jweKey, Jwts.ENC.A256GCM)
+                .compact();
+
+        // Confirm this is a genuine 5-part compact JWE token
+        assertThat(jweToken.split("\\.")).hasSize(5);
+
+        assertThatThrownBy(() -> jwtService.parseAndValidate(jweToken))
+                .isInstanceOf(ApiException.class)
+                .satisfies(ex -> assertThat(((ApiException) ex).getErrorCode())
+                        .isEqualTo(ErrorCode.AUTH_TOKEN_INVALID));
+    }
+
     private static class MutableClock extends Clock {
         private Instant currentInstant;
 

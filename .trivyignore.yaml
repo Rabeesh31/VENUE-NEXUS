@@ -1,0 +1,16 @@
+vulnerabilities:
+  - id: CVE-2026-142242
+    paths:
+      - "backend/pom.xml"
+    purls:
+      - "pkg:maven/io.jsonwebtoken/jjwt-impl@0.12.6"
+    expired_at: 2027-01-14
+    statement: >-
+      Approved temporary 14-day exception (Approved by Team Lead on 2026-12-31;
+      expires 2027-01-14) for GHSA-j78m-9g88-c867 / CVE-2026-142242 (unbounded
+      JWE decompression in jjwt-impl <= 0.13.0). No upstream patched release
+      exists yet (see jwtk/jjwt#1093). Backend uses HS256-signed JWS via
+      parseSignedClaims(). The specified JWE-related patterns (decryptWith,
+      Jwts.ENC, Jwts.KEY, and .zip()) were not found in backend/src.
+      StaffJwtServiceTest.testEncryptedJweToken_ThrowsAuthTokenInvalid passes.
+      See docs/security-exceptions.md.
